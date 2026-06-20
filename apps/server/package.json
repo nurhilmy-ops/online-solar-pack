@@ -1,0 +1,15 @@
+{
+  "name": "online-solar-pack-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Production API for Online Solar Pack — wraps the reconciled JS engine + physical models as the single authority.",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test_api_golden.js"
+  },
+  "dependencies": {
+    "fastify": "^4.28.1"
+  }
+}

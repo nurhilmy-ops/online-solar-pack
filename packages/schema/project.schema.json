@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solarpack/schema/project.schema.json",
+  "title": "Online Solar Pack — Project",
+  "description": "Single versioned project document. Every numeric field that drives a result should be an AssumptionStore entry so it carries a source and review date (BR-4).",
+  "type": "object",
+  "required": ["id", "schemaVersion", "identity"],
+  "properties": {
+    "id": { "type": "string" },
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "identity": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "developer": { "type": "string" },
+        "siteRef": { "type": "string" },
+        "regime": { "type": "string", "enum": ["LSS", "CRESS", "NEM", "SELCO", "OTHER"] },
+        "offtaker": { "type": "string" },
+        "preparedBy": { "type": "string" }
+      }
+    },
+    "site": {
+      "type": "object",
+      "description": "From draw-on-map (primary) or KML (cadastral). Areas in projected CRS.",
+      "properties": {
+        "geojson": { "type": "object" },
+        "centroid": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "grossAc": { "$ref": "#/$defs/assumption" },
+        "setbackAc": { "$ref": "#/$defs/assumption" },
+        "slopeExclAc": { "$ref": "#/$defs/assumption" },
+        "groundUsableAc": { "$ref": "#/$defs/assumption" },
+        "fpvUsableAc": { "$ref": "#/$defs/assumption" },
+        "terrain": { "type": "object", "properties": { "demSource": { "type": "string" }, "maxSlope": { "type": "number" }, "meanSlope": { "type": "number" }, "elevMin": { "type": "number" }, "elevMax": { "type": "number" } } }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "properties": {
+        "sourceTier": { "type": "string", "enum": ["gsa-raster", "user-upload", "solargis-lta"], "description": "screening vs bankable provenance" },
+        "ghi": { "$ref": "#/$defs/assumption" },
+        "albedo": { "$ref": "#/$defs/assumption" },
+        "p50_gwh": { "$ref": "#/$defs/assumption" },
+        "p90_gwh": { "$ref": "#/$defs/assumption" },
+        "p75_gwh": { "$ref": "#/$defs/assumption" },
+        "lossStack": { "type": "array", "items": { "type": "object", "properties": { "name": { "type": "string" }, "pct": { "type": "number" } } } }
+      }
+    },
+    "survey": {
+      "type": "object",
+      "description": "Stage-3 detailed inputs.",
+      "properties": {
+        "si": { "type": "array", "items": { "type": "object", "properties": { "sptN": { "type": "number" }, "bearingKpa": { "type": "number" }, "gwtDepthM": { "type": "number" }, "upliftKpa": { "type": "number" }, "corrosivityClass": { "type": "string" }, "peatFlag": { "type": "boolean" } } } },
+        "bathymetry": { "type": "object" }
+      }
+    },
+    "plant": {
+      "type": "object",
+      "properties": {
+        "moduleId": { "type": "string" },
+        "mwpDC": { "$ref": "#/$defs/assumption" },
+        "mwAC": { "$ref": "#/$defs/assumption" },
+        "dcac": { "$ref": "#/$defs/assumption" },
+        "gcrGround": { "$ref": "#/$defs/assumption" },
+        "gcrFpv": { "$ref": "#/$defs/assumption" },
+        "tiltDeg": { "$ref": "#/$defs/assumption" },
+        "layoutLossFactor": { "$ref": "#/$defs/assumption" }
+      }
+    },
+    "structural": {
+      "type": "object",
+      "properties": {
+        "windCat": { "type": "string" }, "basicWindSpeed": { "$ref": "#/$defs/assumption" },
+        "fpvFreeboard": { "$ref": "#/$defs/assumption" }, "mooringReaction": { "$ref": "#/$defs/assumption" }
+      }
+    },
+    "bess": {
+      "type": "object",
+      "properties": {
+        "include": { "type": "boolean" },
+        "powerMW": { "$ref": "#/$defs/assumption" },
+        "energyMWh": { "$ref": "#/$defs/assumption" },
+        "costPerMWh": { "$ref": "#/$defs/assumption" },
+        "rte": { "$ref": "#/$defs/assumption" },
+        "coupling": { "type": "string", "enum": ["AC", "DC"] },
+        "revenueStack": { "type": "object" }
+      }
+    },
+    "regime": {
+      "type": "object",
+      "properties": { "type": { "type": "string" }, "irrCap": { "$ref": "#/$defs/assumption" }, "params": { "type": "object" } }
+    },
+    "financialResults": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "description": "Immutable. Stamps engine version, Excel hash, toggle state, model provenance.",
+        "required": ["engineVersion", "toggleState", "kpi"],
+        "properties": {
+          "engineVersion": { "type": "string" },
+          "excelHash": { "type": "string" },
+          "toggleState": { "type": "object", "properties": { "sukuk": { "type": "string" }, "fin": { "type": "string" }, "tax": { "type": "string" } } },
+          "modelProvenance": { "type": "object" },
+          "kpi": { "type": "object" },
+          "generatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "assumption": {
+      "type": "object",
+      "description": "An AssumptionStore entry — value + provenance (BR-4).",
+      "required": ["value"],
+      "properties": {
+        "value": { "type": ["number", "string", "boolean"] },
+        "unit": { "type": "string" },
+        "source": { "type": "string", "description": "citation; required before a result can be marked 'final'" },
+        "lastReviewed": { "type": "string", "format": "date" },
+        "editable": { "type": "boolean", "default": true },
+        "modelOrigin": { "type": "string", "enum": ["user", "default", "computed", "baseline", "physical"], "default": "default" }
+      }
+    }
+  }
+}

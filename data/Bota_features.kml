@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Bota Ground Conditions</name>
+    <Placemark><name>Kolam A (ex-mining pond)</name>
+      <Polygon><outerBoundaryIs><LinearRing><coordinates>
+        100.97300,4.34020,0 100.97560,4.34010,0 100.97600,4.34230,0 100.97330,4.34250,0 100.97300,4.34020,0
+      </coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+    <Placemark><name>Kolam B (pond)</name>
+      <Polygon><outerBoundaryIs><LinearRing><coordinates>
+        100.97640,4.34060,0 100.97770,4.34055,0 100.97785,4.34185,0 100.97650,4.34190,0 100.97640,4.34060,0
+      </coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+    <Placemark><name>Rumah (house + yard)</name>
+      <Polygon><outerBoundaryIs><LinearRing><coordinates>
+        100.97180,4.34360,0 100.97240,4.34360,0 100.97240,4.34410,0 100.97180,4.34410,0 100.97180,4.34360,0
+      </coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+    <Placemark><name>Tanah (cleared soil — ground PV)</name>
+      <Polygon><outerBoundaryIs><LinearRing><coordinates>
+        100.97120,4.33900,0 100.97480,4.33880,0 100.97500,4.34000,0 100.97140,4.34020,0 100.97120,4.33900,0
+      </coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+  </Document>
+</kml>

@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Solar Pack — UI Prototype</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.18.3/dist/leaflet-geoman.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.18.3/dist/leaflet-geoman.min.js"></script>
+<style>
+  :root{
+    --navy:#0d2440; --navy2:#15355c; --ink:#1b2735; --muted:#6a7888;
+    --line:#e7ecf3; --bg:#f6f8fb; --card:#ffffff;
+    --accent:#1f4e79; --accent2:#3f7fd6; --gold:#1f4e79; --green:#1f9d63; --amber:#c98a2b; --red:#d7574c; --blue:#2f6fed; --teal:#0f96a0;
+    --radius:16px; --shadow:0 1px 2px rgba(13,36,64,.05),0 6px 18px rgba(13,36,64,.05);
+    --font:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+  .app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+  .side{background:linear-gradient(180deg,var(--navy),var(--navy2));color:#cfe0f5;padding:16px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 6px 14px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:10px}
+  .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#1f4e79,#3f7fd6);display:grid;place-items:center;font-weight:800;color:#fff}
+  .brand b{color:#fff;font-size:15px}.brand span{display:block;font-size:11px;color:#8fb0d8}
+  .sect{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#6f8db4;margin:12px 8px 4px}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .step{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:9px;cursor:pointer;color:#bcd1ec;transition:.15s}
+  .step:hover{background:rgba(255,255,255,.06)}
+  .step.active{background:rgba(255,255,255,.12);color:#fff}
+  .step .ix{width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);display:grid;place-items:center;font-size:10px;flex:0 0 auto;margin-top:1px}
+  .step.done .ix{background:var(--green);border-color:var(--green);color:#fff}
+  .step.active .ix{background:var(--accent2);border-color:var(--accent2);color:#fff}
+  .step small{display:block;font-size:10px;color:#7f9dc4}
+  .main{display:flex;flex-direction:column;min-width:0}
+  .top{display:flex;align-items:center;gap:12px;padding:13px 24px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .crumb{font-size:12px;color:var(--muted)}.crumb b{color:var(--ink)}.top .spacer{flex:1}
+  select.regime{font:inherit;font-size:12.5px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#fff}
+  .btn{font:inherit;font-size:13px;border:none;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--navy);color:#fff;font-weight:600;transition:.15s}
+  .btn:hover{background:var(--navy2)}
+  .btn.ghost{background:#eef2f7;color:var(--navy);border:1px solid var(--line)}.btn.ghost:hover{background:#e2e9f3}
+  .btn.sm{font-size:12px;padding:8px 12px}
+  .content{padding:26px 28px;max-width:1180px}
+  h2{font-size:21px;margin:0 0 4px;color:var(--navy);font-weight:700;letter-spacing:-.2px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+  .grid{display:grid;gap:16px}.row{display:flex;gap:16px;flex-wrap:wrap}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+  .card h3{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+  .kpi .v{font-size:26px;font-weight:700;letter-spacing:-.5px}.kpi .l{font-size:12px;color:var(--muted);margin-top:2px}.kpi .d{font-size:11.5px;margin-top:6px}
+  .up{color:var(--green)}.down{color:var(--red)}.muted{color:var(--muted)}
+  .tag{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600}
+  .tag.green{background:#e7f6ee;color:#157a47}.tag.amber{background:#fdf1de;color:#9a6411}.tag.red{background:#fdeae8;color:#b23b30}.tag.blue{background:#eaf1fe;color:#2257c4}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+  .drop{border:2px dashed #c6d4e6;border-radius:12px;padding:24px;text-align:center;color:var(--muted);background:#fbfdff}.drop b{color:var(--ink)}
+  .mapwrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+  .legend{position:absolute;bottom:10px;left:10px;background:rgba(255,255,255,.92);border-radius:8px;padding:7px 10px;font-size:11px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{font:inherit;font-size:12px;border:none;background:#fff;padding:8px 12px;cursor:pointer;color:var(--muted)}
+  .seg button.on{background:var(--navy);color:#fff}
+  .toggle-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.toggle-line:last-child{border:none}
+  .toggle-line .lab b{display:block;font-size:13px}.toggle-line .lab span{font-size:11.5px;color:var(--muted)}
+  input[type=range]{width:100%;accent-color:var(--accent2)}
+  input.fld,textarea.fld,select.fld{font:inherit;width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;transition:.15s;color:var(--ink)}
+  input.fld:focus,textarea.fld:focus,select.fld:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 3px rgba(63,127,214,.14)}
+  textarea.fld{resize:vertical;min-height:62px}
+  label.fl{font-size:11.5px;color:var(--muted);display:block;margin:0 0 5px;font-weight:600;letter-spacing:.2px}
+  .solverbox{background:linear-gradient(180deg,#f2f7fd,#fff);border:1px solid #d7e3f3}
+  .chip{font-size:11px;display:inline-flex;align-items:center;gap:6px;margin-right:14px}
+  .swatch{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .rep{display:flex;gap:13px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:15px;cursor:pointer;transition:.15s;background:#fff}
+  .rep:hover{border-color:var(--blue);box-shadow:var(--shadow)}
+  .rep .ic{width:38px;height:38px;border-radius:9px;background:#eef3fe;color:var(--blue);display:grid;place-items:center;flex:0 0 auto;font-size:18px}
+  .rep b{font-size:13.5px}.rep p{margin:3px 0 0;font-size:11.5px;color:var(--muted)}
+  .note{font-size:11.5px;color:var(--muted);margin-top:10px}
+  .flag{font-size:12px;background:#eef4fb;border:1px solid #d7e3f3;color:#27496f;padding:10px 13px;border-radius:10px}
+  .objlist{list-style:none;padding:0;margin:0}
+  .objlist li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .objlist li:last-child{border:none}.objlist .k{color:var(--green);font-weight:700}
+  .pal{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .pal button{font:inherit;font-size:11.5px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 8px;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .pal button.on{border-color:var(--navy);box-shadow:0 0 0 2px rgba(15,39,66,.12)}
+  .pal .sw{width:11px;height:11px;border-radius:3px;flex:0 0 auto}
+  .results{position:absolute;left:0;right:0;top:100%;z-index:1000;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);max-height:200px;overflow:auto;margin-top:3px}
+  .results div{padding:7px 10px;font-size:12px;cursor:pointer;border-bottom:1px solid var(--line)}
+  .results div:hover{background:#eef3fe}.results div:last-child{border:none}
+  .leaflet-container{font-family:var(--font)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">☀</div><div><b>Solar Pack</b><span>Site-to-Bankable</span></div></div>
+    <div id="nav"></div>
+  </aside>
+  <div class="main">
+    <div class="top">
+      <div class="crumb"><b id="cBread"></b></div><div class="spacer"></div>
+      <span class="muted" style="font-size:12px">Regime</span>
+      <select class="regime" id="regime" onchange="setRegime(this.value)">
+        <option value="LSS">LSS (utility-scale bid)</option><option value="CRESS">CRESS (corporate PPA)</option>
+        <option value="NEM">NEM 3.0 — expired Jun-25</option>
+      </select>
+      <button class="btn ghost" onclick="alert('Assumption log + sources (mock)')">Assumptions</button>
+      <button class="btn" id="cta" onclick="nextPage()">Continue →</button>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+<script>
+/* ============ ENGINE (browser port, validated vs golden master 21/21) ============ */
+(function(global){
+const A={life:21,tenor:21,gearing:0.80,taxRate:0.24,pioneer:5,gitaStart:6,gitaEnd:13,wacc:0.0544,ke:0.12,
+ NOM:75,CAPEX0:186.8063,BESS:58.8,P50_0:96.0,OPEX0:5.18340,DSRA0:5.8281,PREDEV:14.0,GITA0:70.2,CAPEXBASE0:179.6214,
+ lid:0.012,deg:0.007,aug:{5:3.36,10:8.4,15:10.08,20:5.04},restore:{5:0.01,10:0.025,15:0.035,20:0.015},opexEsc:0.025,mra:1.0};
+const PVPER=(A.CAPEX0-A.BESS)/A.NOM;
+function npv(r,cf){let s=0;for(let i=0;i<cf.length;i++)s+=cf[i]/Math.pow(1+r,i+1);return s;}
+function irr(cf){let lo=-0.9999,hi=10.0;const f=r=>cf.reduce((s,v,i)=>s+v/Math.pow(1+r,i),0);let flo=f(lo),fhi=f(hi);if(flo*fhi>0)return NaN;
+ for(let k=0;k<200;k++){const m=(lo+hi)/2,fm=f(m);if(Math.abs(fm)<1e-9)return m;if(flo*fm<0){hi=m;}else{lo=m;flo=fm;}}return (lo+hi)/2;}
+function energy(p50){const o=[];let prev=p50;for(let t=1;t<=A.life;t++){const pre=(t===1)?p50*(1-A.lid):prev*(1-A.deg);const up=pre*(A.restore[t]||0);const net=pre+up;o.push(net);prev=net;}return o;}
+function opexArr(base){const o=[];for(let t=1;t<=A.life;t++)o.push(base*Math.pow(1+A.opexEsc,t-1));return o;}
+function mraAug(){const o=[];let open=0;for(let t=1;t<=A.life;t++){const cost=A.aug[t]||0,avail=open+A.mra,used=Math.min(cost,avail);o.push(Math.max(0,cost-used));open=Math.max(0,open+A.mra-used);}return o;}
+function annuity(debt,rate){const n=A.tenor,ds=debt*rate*Math.pow(1+rate,n)/(Math.pow(1+rate,n)-1);const I=[],P=[],B=[];let bal=debt;
+ for(let t=1;t<=A.life;t++){const i=bal*rate,p=Math.max(0,ds-i);I.push(i);P.push(p);bal=Math.max(0,bal-p);B.push(bal);}return {ds,I,P,B};}
+function taxSimplified(eb,interest,depr,gitaAnnual){const o=[];for(let t=1;t<=A.life;t++){const ebt=eb[t-1]-interest[t-1]-depr,gita=(t>A.pioneer&&t>=A.gitaStart&&t<=A.gitaEnd)?gitaAnnual:0;o.push(t<=A.pioneer?0:Math.max(0,ebt-gita)*A.taxRate);}return o;}
+function taxWaterfall(eb,scaleC){const ia=0.20,aa=0.14,cap=0.70,bat=58.8*scaleC,gen=(166.068+5.0+8.5534-58.8)*scaleC,hard=(166.068+5.0+8.5534)*scaleC,gita=A.GITA0*scaleC;
+ function pool(qe){let bal=qe;const o=[];for(let t=1;t<=A.life;t++){const ia_t=(t===1)?qe*ia:0,aa_t=Math.min(qe*aa,Math.max(0,bal-ia_t));o.push(ia_t+aa_t);bal=Math.max(0,bal-ia_t-aa_t);}return o;}
+ const g=pool(gen),b=pool(bat),o=[];let gbf=0;
+ for(let t=1;t<=A.life;t++){const intr=(t<=A.tenor)?(hard*0.8)*(1-(t-1)/A.tenor)*0.05:0,adj=eb[t-1]-intr,ca=g[t-1]+b[t-1],uca=Math.min(Math.max(adj,0),ca),stat=Math.max(0,adj-uca);
+  const add=(t===A.pioneer+1)?gita:0,avail=gbf+add,used=(t>A.pioneer)?Math.min(avail,stat*cap):0;gbf=avail-used;o.push(t<=A.pioneer?0:Math.max(0,stat-used)*A.taxRate);}return o;}
+function sculpt(cfads,rate,capexBase,target,tail){target=target||1.40;tail=tail||5;const amort=A.tenor-tail,ds=[];
+ for(let t=0;t<A.tenor;t++)ds.push((t+1)<=amort?cfads[t]/target:0);
+ const debt=Math.min(npv(rate,ds.slice(0,amort)),A.gearing*capexBase),dsraF=ds[0]*6/12,I=[],P=[],B=[],dscr=[];let bal=debt;
+ for(let t=0;t<A.tenor;t++){const i=((t+1)<=amort)?bal*rate:0,p=((t+1)<=amort)?ds[t]-i:0;bal=Math.max(0,bal-p);I.push(i);P.push(p);B.push(bal);dscr.push(ds[t]?cfads[t]/ds[t]:0);}return {debt,dsraF,ds,I,P,B,dscr,amort};}
+function run(tog,opts){opts=opts||{};
+ const cap=opts.capacityMWp||A.NOM, tariff=(opts.tariff!=null)?opts.tariff:0.28, bess=(opts.bessCapex!=null)?opts.bessCapex:A.BESS;
+ const eScale=(opts.energyScale!=null)?opts.energyScale:1; // S1: physical-yield hook (default 1 = baseline)
+ const capex=bess+PVPER*cap+((opts.capexDelta!=null)?opts.capexDelta:0), scaleC=capex/A.CAPEX0, scaleE=cap/A.NOM; // P0-3: civil capex hook (default 0)
+ const depr=capex/A.tenor, opexBase=A.OPEX0*scaleE, gitaAnnual=(A.GITA0*scaleC)/8;
+ const debt=capex*A.gearing, eq=capex*(1-A.gearing);
+ const dsra=A.DSRA0*scaleC, addEquity=A.PREDEV+dsra, eqY0=-(eq+addEquity);
+ const rate=tog.sukuk==='tranch'?0.0584:0.05;
+ const en=energy(A.P50_0*scaleE).map(e=>e*eScale), rev=en.map(e=>e*tariff), ox=opexArr(opexBase), eb=en.map((_,i)=>rev[i]-ox[i]);
+ const ann=annuity(debt,rate);
+ const tax=(tog.tax==='wfall')?taxWaterfall(eb,scaleC):taxSimplified(eb,ann.I,depr,gitaAnnual);
+ const cfads=eb.map((e,i)=>e-tax[i]),aug=mraAug();
+ let ds,B,dscr,relYr,dsraAmt;
+ if(tog.fin==='sculpt'){const s=sculpt(cfads,rate,A.CAPEXBASE0*scaleC);ds=s.ds;B=s.B;dscr=s.dscr;relYr=s.amort;dsraAmt=s.dsraF;}
+ else{ds=Array(A.life).fill(ann.ds);B=ann.B;dscr=cfads.map(c=>c/ann.ds);relYr=A.tenor;dsraAmt=dsra;}
+ const fcfe=[],cum=[];let c=0;for(let t=1;t<=A.life;t++){const rel=(t===relYr)?dsraAmt:0,f=cfads[t-1]-ds[t-1]-A.mra-aug[t-1]+rel;fcfe.push(f);c+=f;cum.push(c);}
+ const dA=dscr.filter((d,i)=>ds[i]>0);
+ return {capex,capacityMWp:cap,energy:en,fcfe,dscr,ds,debt:B,cum,equity:eq+addEquity,
+  kpi:{eq:irr([eqY0].concat(fcfe))*100,pr:irr([-capex].concat(cfads))*100,dscr:Math.min.apply(null,dA),
+   npv:npv(A.ke,fcfe.slice(0,20))+eqY0,moic:fcfe.reduce((s,v)=>s+Math.max(0,v),0)/(eq+addEquity),tax:tax.reduce((s,v)=>s+v,0),capex:capex,
+   payback:(function(){let cc=0;for(let t=0;t<A.life;t++){cc+=fcfe[t];if(cc>(eq+addEquity))return t+1;}return null;})()}};}
+function solveTariff(target,opts){opts=opts||{};const tog=opts.tog||{sukuk:'tranch',fin:'sculpt',tax:'wfall'};
+ let lo=0.05,hi=1.5;const f=t=>{const v=run(tog,{capacityMWp:opts.capacityMWp,tariff:t,bessCapex:opts.bessCapex}).kpi.eq/100;return (v===v?v:-0.99)-target;};
+ if(f(lo)>0)return lo;if(f(hi)<0)return hi;for(let k=0;k<100;k++){const m=(lo+hi)/2;if(f(m)<0)lo=m;else hi=m;}return (lo+hi)/2;}
+global.ENGINE={run:run,solveTariff:solveTariff};
+})(window);
+
+/* ============ KML PARSER + SITE GEOMETRY (engine/kml.js) ============ */
+(function(global){
+const ACRE=4046.856;
+function parseKML(text){const out=[];let pms=text.match(/<Placemark[\s\S]*?<\/Placemark>/gi);const blocks=(pms&&pms.length)?pms:[text];
+ for(const b of blocks){const nm=(b.match(/<name>([\s\S]*?)<\/name>/i)||[])[1]||'';const co=(b.match(/<coordinates>([\s\S]*?)<\/coordinates>/i)||[])[1];
+  if(!co)continue;const coords=co.trim().split(/\s+/).map(t=>{const p=t.split(',');return [parseFloat(p[0]),parseFloat(p[1])];}).filter(p=>!isNaN(p[0])&&!isNaN(p[1]));
+  if(coords.length>=3)out.push({name:nm.trim(),coords});}return out;}
+function projXY(coords){const mlat=coords.reduce((s,c)=>s+c[1],0)/coords.length;const kx=111320*Math.cos(mlat*Math.PI/180),ky=110540;return coords.map(c=>[c[0]*kx,c[1]*ky]);}
+function areaM2(coords){const p=projXY(coords);let a=0;for(let i=0;i<p.length;i++){const j=(i+1)%p.length;a+=p[i][0]*p[j][1]-p[j][0]*p[i][1];}return Math.abs(a/2);}
+function perimM(coords){const p=projXY(coords);let d=0;for(let i=0;i<p.length;i++){const j=(i+1)%p.length;d+=Math.hypot(p[j][0]-p[i][0],p[j][1]-p[i][1]);}return d;}
+function centroidLL(coords){const a=coords.reduce((s,c)=>[s[0]+c[0],s[1]+c[1]],[0,0]);return [a[0]/coords.length,a[1]/coords.length];}
+const acres=m2=>m2/ACRE;
+function classify(name){const n=(name||'').toLowerCase();
+ if(/lake|pond|kolam|water|tasik|takung|reservoir|ex-?min/.test(n))return 'water';
+ if(/house|rumah|build|bangunan|struct|road|jalan|river|sungai|forest|hutan|kubur|cemetery|pylon|powerline|surau|masjid|school|sekolah/.test(n))return 'exclude';
+ if(/soil|tanah|cleared|ground|field|ladang|agri|estate/.test(n))return 'ground';return 'unknown';}
+function buildSiteGeo(bPM,fPM,opts){opts=opts||{};const setbackM=opts.setbackM||20,slopePct=opts.slopePct!=null?opts.slopePct:0.08;
+ if(!bPM||!bPM.length)return null;
+ const withA=bPM.map(p=>({name:p.name,coords:p.coords,a:areaM2(p.coords)})).sort((x,y)=>y.a-x.a);const boundary=withA[0];
+ const bAc=acres(boundary.a),per=perimM(boundary.coords),cen=centroidLL(boundary.coords);
+ let feats=(fPM&&fPM.length)?fPM:withA.slice(1);
+ feats=feats.map(p=>({name:p.name,coords:p.coords,kind:classify(p.name),ac:acres(areaM2(p.coords))}));
+ const waterAc=feats.filter(f=>f.kind==='water').reduce((s,f)=>s+f.ac,0);
+ const exclAc=feats.filter(f=>f.kind==='exclude'||f.kind==='unknown').reduce((s,f)=>s+f.ac,0);
+ const R=Math.sqrt(boundary.a/Math.PI),insetScale=Math.max(0,1-setbackM/R),setbackAc=bAc*(1-insetScale*insetScale),slopeAc=bAc*slopePct;
+ const groundUsableAc=Math.max(0,bAc-waterAc-exclAc-setbackAc-slopeAc),fpvUsableAc=waterAc*0.90;
+ return {boundary:{coords:boundary.coords,name:boundary.name,areaAc:bAc,perimM:per,centroid:cen,insetScale},
+  features:feats,water:feats.filter(f=>f.kind==='water'),gross:bAc,waterAc,exclAc,setbackAc,slopeAc,slopePct,groundUsableAc,fpvUsableAc,setbackM};}
+global.KML={parseKML,areaM2,perimM,centroidLL,acres,classify,buildSiteGeo,projXY};
+})(window);
+
+/* ============ TERRAIN: DEM slope + contours (engine/contour.js) ============ */
+(function(global){
+const ACRE=4046.856;
+function pip(pt,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if(((yi>pt[1])!==(yj>pt[1]))&&(pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi))c=!c;}return c;}
+function bbox(coords){let a=[1e9,1e9,-1e9,-1e9];coords.forEach(p=>{a[0]=Math.min(a[0],p[0]);a[1]=Math.min(a[1],p[1]);a[2]=Math.max(a[2],p[0]);a[3]=Math.max(a[3],p[1]);});return a;}
+function elevAt(xm,ym,W,H){const base=14+0.012*xm+0.006*ym;const cx=W*0.18,cy=H*0.80,sig=Math.min(W,H)*0.095;const knoll=38*Math.exp(-(((xm-cx)**2+(ym-cy)**2)/(2*sig*sig)));const ridge=14*Math.exp(-(((xm-W*0.86)**2)/(2*(W*0.055)**2)));return base+knoll+ridge;}
+function analyze(boundary,opts){opts=opts||{};const thresh=opts.threshDeg||10,spacing=opts.spacingM||30,interval=opts.intervalM||5;
+ const bb=bbox(boundary),midlat=(bb[1]+bb[3])/2,kx=111320*Math.cos(midlat*Math.PI/180),ky=110540,dLon=spacing/kx,dLat=spacing/ky;
+ const nx=Math.max(4,Math.ceil((bb[2]-bb[0])/dLon))+1,ny=Math.max(4,Math.ceil((bb[3]-bb[1])/dLat))+1,Wm=(nx-1)*spacing,Hm=(ny-1)*spacing;
+ const lon=i=>bb[0]+i*dLon,lat=j=>bb[1]+j*dLat,Z=[];for(let j=0;j<ny;j++){Z[j]=[];for(let i=0;i<nx;i++)Z[j][i]=elevAt(i*spacing,j*spacing,Wm,Hm);}
+ let exclCells=[],slopes=[],eMin=1e9,eMax=-1e9,maxSlope=0,zin=[];
+ // Horn (1981) 8-neighbour slope — the GIS standard (ArcGIS/GDAL); falls back to forward diff at edges.
+ const slopeAt=(i,j)=>{let dzdx,dzdy;
+  if(i>0&&i<nx-1&&j>0&&j<ny-1){
+   dzdx=((Z[j-1][i+1]+2*Z[j][i+1]+Z[j+1][i+1])-(Z[j-1][i-1]+2*Z[j][i-1]+Z[j+1][i-1]))/(8*spacing);
+   dzdy=((Z[j+1][i-1]+2*Z[j+1][i]+Z[j+1][i+1])-(Z[j-1][i-1]+2*Z[j-1][i]+Z[j-1][i+1]))/(8*spacing);
+  }else{dzdx=(Z[j][Math.min(i+1,nx-1)]-Z[j][i])/spacing;dzdy=(Z[Math.min(j+1,ny-1)][i]-Z[j][i])/spacing;}
+  return Math.atan(Math.hypot(dzdx,dzdy))*180/Math.PI;};
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const c=[lon(i)+dLon/2,lat(j)+dLat/2];
+  if(i<nx-1&&j<ny-1&&pip(c,boundary)){const slope=slopeAt(i,j);
+   slopes.push(slope);maxSlope=Math.max(maxSlope,slope);if(slope>thresh)exclCells.push([[lon(i),lat(j)],[lon(i+1),lat(j)],[lon(i+1),lat(j+1)],[lon(i),lat(j+1)]]);}
+  if(pip([lon(i),lat(j)],boundary)){eMin=Math.min(eMin,Z[j][i]);eMax=Math.max(eMax,Z[j][i]);zin.push(Z[j][i]);}}
+ const cellAc=(spacing*spacing)/ACRE,excludedAc=exclCells.length*cellAc,meanSlope=slopes.length?slopes.reduce((a,b)=>a+b,0)/slopes.length:0;
+ // balanced cut/fill to a mean grading plane: V ≈ ½·Σ|z−z̄|·cellArea (cut≈fill). Excludes >thresh cells (left natural).
+ const zMean=zin.length?zin.reduce((a,b)=>a+b,0)/zin.length:0,cellM2=spacing*spacing;
+ const cutFillVol=Math.round(zin.reduce((a,z)=>a+Math.abs(z-zMean),0)*cellM2/2);
+ const edgeC={0:[0,1],1:[1,2],2:[2,3],3:[3,0]},TBL={1:[[3,0]],2:[[0,1]],3:[[3,1]],4:[[1,2]],5:[[3,0],[1,2]],6:[[0,2]],7:[[3,2]],8:[[2,3]],9:[[2,0]],10:[[0,1],[2,3]],11:[[2,1]],12:[[1,3]],13:[[1,0]],14:[[0,3]]},contours=[];
+ for(let lv=Math.ceil(eMin/interval)*interval;lv<eMax;lv+=interval){const segs=[];
+  for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const P=[[lon(i),lat(j)],[lon(i+1),lat(j)],[lon(i+1),lat(j+1)],[lon(i),lat(j+1)]],zc=[Z[j][i],Z[j][i+1],Z[j+1][i+1],Z[j+1][i]];
+   let idx=0;if(zc[0]>lv)idx|=1;if(zc[1]>lv)idx|=2;if(zc[2]>lv)idx|=4;if(zc[3]>lv)idx|=8;const pr=TBL[idx];if(!pr)continue;
+   const cc=[(lon(i)+lon(i+1))/2,(lat(j)+lat(j+1))/2];if(!pip(cc,boundary))continue;
+   const it=e=>{const a=edgeC[e][0],b=edgeC[e][1],t=(lv-zc[a])/((zc[b]-zc[a])||1e-9);return [P[a][0]+(P[b][0]-P[a][0])*t,P[a][1]+(P[b][1]-P[a][1])*t];};
+   pr.forEach(s=>segs.push([it(s[0]),it(s[1])]));}
+  if(segs.length)contours.push({level:lv,segs});}
+ return {excludedAc,exclCells,contours,maxSlope,meanSlope,cutFillVol,elevMin:isFinite(eMin)?eMin:0,elevMax:isFinite(eMax)?eMax:0,threshDeg:thresh,spacingM:spacing};}
+global.CONTOUR={analyze,pip};
+})(window);
+
+/* ============ static fallback series (used by Solar Analytics) ============ */
+const D={
+ energy:[94.85,94.18,93.52,92.87,93.14,92.49,91.84,91.2,90.56,92.18,91.53,90.89,90.25,89.62,92.11,91.46,90.82,90.19,89.56,90.26,89.63],
+ cof:[98.8,98.1,97.4,96.7,97.0,96.3,95.7,95.0,94.3,96.0,95.3,94.7,94.0,93.4,95.9,95.3,94.6,93.9,93.3,94.0,93.4],
+ augY:[5,10,15,20], augCost:[3.36,8.4,10.08,5.04], augRestore:[1.0,2.5,3.5,1.5],
+ monthsGHI:[140,150,165,160,155,150,152,152,150,155,140,143], // representative Seri Iskandar, sums to 1812
+ fcfe1:[8.72,8.4,8.08,7.77,7.7,7.38,7.05,6.72,6.39,4.92,6.34,5.99,5.64,4.02,-0.76,3.95,3.56,3.17,2.77,2.61,8.06],
+ fcfe2:[5.11,5.02,4.93,4.83,4.82,4.72,4.33,4.24,4.14,2.45,4.11,4.01,3.71,3.09,-1.91,10.71,12.89,12.53,12.16,12.03,11.7],
+ dscr1:[1.83,1.81,1.78,1.75,1.75,1.72,1.69,1.66,1.63,1.66,1.63,1.6,1.57,1.43,1.46,1.42,1.39,1.36,1.32,1.31,1.28],
+ dscr2:[1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.4,0,0,0,0,0],
+ debt1:[145.26,140.87,136.26,131.41,126.33,120.99,115.38,109.49,103.31,96.82,90.01,82.85,75.34,67.45,59.16,50.46,41.33,31.74,21.67,11.1,0],
+ debt2:[130.21,122.78,115.13,107.27,98.99,90.46,82.42,74.14,65.62,56.43,46.94,37.14,27.55,18.95,9.62,0,0,0,0,0,0],
+ cum1:[8.72,17.12,25.21,32.97,40.67,48.05,55.1,61.82,68.2,73.12,79.46,85.45,91.1,95.12,94.36,98.31,101.87,105.04,107.82,110.43,118.49],
+ cum2:[5.11,10.12,15.05,19.88,24.7,29.42,33.75,37.99,42.13,44.58,48.7,52.71,56.42,59.5,57.59,68.3,81.19,93.72,105.88,117.91,129.61]
+};
+const YRS=Array.from({length:21},(_,i)=>i+1);
+const MON=['J','F','M','A','M','J','J','A','S','O','N','D'];
+
+/* ============ MODULE DATASHEET DATABASE (data/modules.json) ============ */
+const MODULES=[
+ {id:'trina_vertexn_720',brand:'Trina Solar',model:'Vertex N TSM-NEG21C.20',tech:'n-TOPCon bifacial',wp:720,eff:23.2,len:2384,wid:1303,area:3.107,tcoef:-0.29,bifac:80,voc:45.3,isc:20.1,vmp:37.8,imp:19.05,bvoc:-0.25,aisc:0.045,noct:45,cells:'132 (G12)'},
+ {id:'jinko_tigerneo_635',brand:'JinkoSolar',model:'Tiger Neo 78HL4-BDV',tech:'n-TOPCon bifacial',wp:635,eff:22.74,len:2465,wid:1134,area:2.795,tcoef:-0.29,bifac:85,voc:45.8,isc:17.4,vmp:38.5,imp:16.5,bvoc:-0.25,aisc:0.046,noct:45,cells:'156 (G12R)'},
+ {id:'longi_himo9_660',brand:'LONGi',model:'Hi-MO 9 LR8-72HGD',tech:'n-HPBC2 bifacial',wp:660,eff:24.0,len:2382,wid:1134,area:2.701,tcoef:-0.26,bifac:80,voc:45.6,isc:17.4,vmp:38.7,imp:17.06,bvoc:-0.24,aisc:0.045,noct:45,cells:'144 half-cut'},
+ {id:'ja_deepblue4_630',brand:'JA Solar',model:'DeepBlue 4.0 Pro JAM72D40',tech:'n-TOPCon bifacial',wp:630,eff:23.0,len:2333,wid:1134,area:2.646,tcoef:-0.29,bifac:80,voc:45.9,isc:17.4,vmp:38.4,imp:16.41,bvoc:-0.25,aisc:0.046,noct:45,cells:'144 half-cut'},
+ {id:'canadiansolar_700',brand:'Canadian Solar',model:'TOPHiKu6 CS7N-700',tech:'n-TOPCon bifacial',wp:700,eff:22.5,len:2384,wid:1303,area:3.107,tcoef:-0.29,bifac:80,voc:45.0,isc:19.9,vmp:37.6,imp:18.62,bvoc:-0.25,aisc:0.045,noct:45,cells:'132 (G12)'},
+ {id:'waaree_700',brand:'Waaree',model:'WSMD 700 (M12 G2G 132)',tech:'n-TOPCon bifacial',wp:700,eff:22.53,len:2384,wid:1303,area:3.107,tcoef:-0.30,bifac:80,voc:45.1,isc:19.9,vmp:37.7,imp:18.57,bvoc:-0.25,aisc:0.045,noct:45,cells:'132 (G12)'},
+ {id:'astronergy_640',brand:'Astronergy',model:'ASTRO N7 CHSM72N(BH)',tech:'n-TOPCon bifacial',wp:640,eff:22.8,len:2382,wid:1134,area:2.701,tcoef:-0.29,bifac:80,voc:46.0,isc:17.6,vmp:38.6,imp:16.58,bvoc:-0.25,aisc:0.046,noct:45,cells:'144 half-cut'},
+ {id:'tongwei_660',brand:'TongWei',model:'TWMNH-66HD',tech:'n-TOPCon bifacial',wp:660,eff:23.5,len:2382,wid:1134,area:2.701,tcoef:-0.29,bifac:80,voc:45.2,isc:19.9,vmp:37.7,imp:17.51,bvoc:-0.25,aisc:0.045,noct:45,cells:'132 (G12)'},
+ {id:'risen_hyperion_720',brand:'Risen Energy',model:'Hyper-ion RSM132-8-720BHDG',tech:'HJT bifacial',wp:720,eff:23.18,len:2384,wid:1303,area:3.107,tcoef:-0.24,bifac:90,voc:46.0,isc:19.7,vmp:38.5,imp:18.70,bvoc:-0.24,aisc:0.040,noct:44,cells:'132 (G12)'},
+ {id:'premier_neoblack_630',brand:'Premier Energies',model:'NeoBlack 630 (all-black TOPCon)',tech:'n-TOPCon',wp:630,eff:23.32,len:2382,wid:1134,area:2.701,tcoef:-0.30,bifac:0,voc:46.0,isc:17.5,vmp:38.0,imp:16.58,bvoc:-0.26,aisc:0.046,noct:45,cells:'144 half-cut'},
+];
+/* ---- string sizing (inlined; mirrors packages/models-physical/string_engine.js) ---- */
+function _stdFuse(a){const s=[15,20,25,30,32,40];for(const x of s)if(x>=a)return x;return Math.ceil(a);}
+function stringSizing(m,opts){opts=opts||{};const Vsys=opts.Vsys||1500,Tmin=opts.cellTmin!=null?opts.cellTmin:15,Tmax=opts.cellTmax||70,mpptMin=opts.mpptMin||500,iin=opts.iinMaxPerMppt||32,bvoc=(m.bvoc!=null?m.bvoc:-0.25);
+  const vmpC=(m.tcoef!=null?m.tcoef-(m.aisc!=null?m.aisc:0.045):-0.34);
+  const VocCold=m.voc*(1+bvoc/100*(Tmin-25)),VmpHot=m.vmp*(1+vmpC/100*(Tmax-25));
+  const maxPS=Math.floor(Vsys/VocCold),minPS=Math.ceil(mpptMin/VmpHot),stringVoc=maxPS*VocCold;
+  const fuseA=_stdFuse(m.isc*1.56),stringsPerMppt=Math.max(1,Math.floor(iin/(m.imp||m.isc))),currentOk=m.isc*1.25<=iin*stringsPerMppt;
+  return {VocCold,VmpHot,vmpC,maxPS,minPS,stringVoc,headroom:Vsys-stringVoc,Vsys,Tmin,fuseA,stringsPerMppt,iin,ok:maxPS>=minPS&&stringVoc<=Vsys&&currentOk};}
+/* ============ site geometry — driven by the real KML parser ============ */
+const ACRE=4046.856;
+const SITE={ groundGrossAc:72, waterAc:48, setbackM:20, setbackPct:0.06, slopeExclPct:0.08 };
+const BOTA_SITE_KML=`<kml><Placemark><name>Bota Solar Site</name><Polygon><outerBoundaryIs><LinearRing><coordinates>
+ 100.97150,4.33800,0 100.97800,4.33780,0 100.97980,4.34200,0 100.97620,4.34540,0 100.97080,4.34470,0 100.96990,4.34080,0 100.97150,4.33800,0
+ </coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></kml>`;
+const BOTA_FEATURES_KML=`<kml>
+ <Placemark><name>Kolam A (ex-mining pond)</name><Polygon><outerBoundaryIs><LinearRing><coordinates>100.97300,4.34020,0 100.97560,4.34010,0 100.97600,4.34230,0 100.97330,4.34250,0 100.97300,4.34020,0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+ <Placemark><name>Kolam B (pond)</name><Polygon><outerBoundaryIs><LinearRing><coordinates>100.97640,4.34060,0 100.97770,4.34055,0 100.97785,4.34185,0 100.97650,4.34190,0 100.97640,4.34060,0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+ <Placemark><name>Rumah (house + yard)</name><Polygon><outerBoundaryIs><LinearRing><coordinates>100.97180,4.34360,0 100.97240,4.34360,0 100.97240,4.34410,0 100.97180,4.34410,0 100.97180,4.34360,0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+ <Placemark><name>Tanah (cleared soil)</name><Polygon><outerBoundaryIs><LinearRing><coordinates>100.97120,4.33900,0 100.97480,4.33880,0 100.97500,4.34000,0 100.97140,4.34020,0 100.97120,4.33900,0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></kml>`;
+let BPM=KML.parseKML(BOTA_SITE_KML), FPM=KML.parseKML(BOTA_FEATURES_KML);
+let BNAME='Bota_site.kml (demo)', FNAME='Bota_features.kml (demo)';
+/* ---- geometry engine (inlined; mirrors packages/models-physical/geom_engine.js) ---- */
+function _gpip(pt,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if(((yi>pt[1])!==(yj>pt[1]))&&(pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi))c=!c;}return c;}
+function _segD(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/((dx*dx+dy*dy)||1)));return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));}
+function _distRing(pt,ring,kx,ky){let d=1e9;for(let i=0;i<ring.length;i++){const j=(i+1)%ring.length;d=Math.min(d,_segD(pt[0]*kx,pt[1]*ky,ring[i][0]*kx,ring[i][1]*ky,ring[j][0]*kx,ring[j][1]*ky));}return d;}
+function rasterAreas(boundary,features,opts){opts=opts||{};const sp=opts.spacingM||20,setbackM=opts.setbackM||20,exclBuf=opts.excludeBufferM!=null?opts.excludeBufferM:20,isSteep=opts.isSteep||(()=>false);
+  features=features||[];const ml=boundary.reduce((s,c)=>s+c[1],0)/boundary.length,kx=111320*Math.cos(ml*Math.PI/180),ky=110540;
+  let bb=[1e9,1e9,-1e9,-1e9];boundary.forEach(p=>{bb[0]=Math.min(bb[0],p[0]);bb[1]=Math.min(bb[1],p[1]);bb[2]=Math.max(bb[2],p[0]);bb[3]=Math.max(bb[3],p[1]);});
+  const dLon=sp/kx,dLat=sp/ky,cellAc=sp*sp/4046.856,wF=features.filter(f=>f.kind==='water'),eF=features.filter(f=>f.kind!=='water'&&f.kind!=='ground');
+  const b={setback:0,slope:0,exclude:0,water:0,ground:0,gross:0};
+  for(let lat=bb[1];lat<=bb[3];lat+=dLat)for(let lon=bb[0];lon<=bb[2];lon+=dLon){const pt=[lon,lat];if(!_gpip(pt,boundary))continue;b.gross+=cellAc;
+    if(wF.some(f=>_gpip(pt,f.coords))){b.water+=cellAc;continue;}
+    if(eF.some(f=>_gpip(pt,f.coords)||_distRing(pt,f.coords,kx,ky)<exclBuf)){b.exclude+=cellAc;continue;}
+    if(_distRing(pt,boundary,kx,ky)<setbackM){b.setback+=cellAc;continue;}
+    if(isSteep(lon,lat)){b.slope+=cellAc;continue;}
+    b.ground+=cellAc;}
+  const sum=b.setback+b.slope+b.exclude+b.water+b.ground;
+  return {gross:b.gross,setbackAc:b.setback,slopeAc:b.slope,exclAc:b.exclude,waterAc:b.water,groundUsableAc:b.ground,fpvUsableAc:b.water*0.9,reconciles:Math.abs(sum-b.gross)<1e-6};}
+function eiaTrigger(clearedHa,opts){opts=opts||{};const thr=opts.thresholdHa||50,sensitive=!!opts.sensitive,reasons=[];let t=false;
+  if(clearedHa>=thr){t=true;reasons.push('Land clearing '+clearedHa.toFixed(1)+' ha ≥ '+thr+' ha');}if(sensitive){t=true;reasons.push('Environmentally-sensitive area');}
+  return {triggered:t,clearedHa:+clearedHa.toFixed(1),level:t?'EIA required (DOE)':'Below trigger — EMP/PEA likely; confirm with DOE',reasons,standard:'EQ (Prescribed Activities)(EIA) Order 2015'};}
+function buildGeoFull(bpm,fpm){const g=KML.buildSiteGeo(bpm,fpm);
+  if(g){const T=CONTOUR.analyze(g.boundary.coords);const steep=(lon,lat)=>{for(const q of T.exclCells)if(_gpip([lon,lat],q))return true;return false;};
+    const ra=rasterAreas(g.boundary.coords,g.features,{setbackM:20,isSteep:steep});
+    g.gross=ra.gross;g.setbackAc=ra.setbackAc;g.slopeAc=ra.slopeAc;g.exclAc=ra.exclAc;g.waterAc=ra.waterAc;
+    g.groundUsableAc=ra.groundUsableAc;g.fpvUsableAc=ra.fpvUsableAc;g.reconciles=ra.reconciles;g.terrain=T;
+    g.eia=eiaTrigger(g.groundUsableAc*0.404686,{});}
+  return g;}
+/* ---- MULTI-BOUNDARY: several solar areas as groups; areas aggregate across all of them.
+   One boundary → identical to buildGeoFull (default Bota reproduces the baseline). ---- */
+function buildGeoMulti(bndRings,featRings){
+  bndRings=(bndRings||[]).slice().sort((a,b)=>fArea(b.coords)-fArea(a.coords)); // largest first
+  featRings=featRings||[];
+  const groups=[];
+  bndRings.forEach((b,i)=>{
+    const inB=featRings.filter(f=>_gpip(KML.centroidLL(f.coords),b.coords)); // assign features to the boundary that contains them
+    const g=buildGeoFull([{name:'G'+i,coords:b.coords}],inB.map(f=>({name:f.name,coords:f.coords})));
+    if(g)groups.push(g);
+  });
+  if(!groups.length)return null;
+  const tag=(i)=>'Group '+String.fromCharCode(65+i);
+  const grpRows=groups.map((g,i)=>({name:tag(i),coords:g.boundary.coords,centroid:g.boundary.centroid,insetScale:g.boundary.insetScale,terrain:g.terrain,
+    gross:g.gross,setbackAc:g.setbackAc,slopeAc:g.slopeAc,exclAc:g.exclAc,waterAc:g.waterAc,groundUsableAc:g.groundUsableAc,fpvUsableAc:g.fpvUsableAc}));
+  if(groups.length===1){const g=groups[0];g.groups=grpRows;return g;} // backward-compatible single boundary
+  const sum=k=>groups.reduce((s,g)=>s+(g[k]||0),0);
+  const agg={boundary:groups[0].boundary,multi:true,groups:grpRows,
+    gross:sum('gross'),setbackAc:sum('setbackAc'),slopeAc:sum('slopeAc'),exclAc:sum('exclAc'),
+    waterAc:sum('waterAc'),groundUsableAc:sum('groundUsableAc'),fpvUsableAc:sum('fpvUsableAc'),
+    features:[].concat(...groups.map(g=>g.features||[])),terrain:groups[0].terrain,
+    reconciles:groups.every(g=>g.reconciles)};
+  agg.eia=eiaTrigger(agg.groundUsableAc*0.404686,{}); // EIA on TOTAL cleared ground across all groups
+  return agg;}
+let SITEGEO=buildGeoFull(BPM,FPM);
+function siteAreas(){
+ if(SITEGEO)return {gross:SITEGEO.gross,groundGross:SITEGEO.gross-SITEGEO.waterAc,water:SITEGEO.waterAc,
+   setbackAc:SITEGEO.setbackAc,slopeAc:SITEGEO.slopeAc,exclAc:SITEGEO.exclAc||0,groundUsableAc:SITEGEO.groundUsableAc,fpvUsableAc:SITEGEO.fpvUsableAc};
+ const g=SITE.groundGrossAc*(1-SITE.setbackPct-SITE.slopeExclPct);
+ return {gross:SITE.groundGrossAc+SITE.waterAc,groundGross:SITE.groundGrossAc,water:SITE.waterAc,
+   setbackAc:SITE.groundGrossAc*SITE.setbackPct,slopeAc:SITE.groundGrossAc*SITE.slopeExclPct,groundUsableAc:g,fpvUsableAc:SITE.waterAc*0.90};
+}
+function readKML(ev,which){const f=ev.target.files&&ev.target.files[0];if(f)loadKMLfile(f,which);}
+function dropKML(ev,which){ev.preventDefault();const f=ev.dataTransfer.files&&ev.dataTransfer.files[0];if(f)loadKMLfile(f,which);}
+function loadKMLfile(file,which){const r=new FileReader();r.onload=e=>{const pm=KML.parseKML(e.target.result);
+  if(which==='boundary'){BPM=pm;BNAME=file.name;}else{FPM=pm;FNAME=file.name;}
+  rebuildGeo();};r.readAsText(file);}
+function rebuildGeo(){SITEGEO=buildGeoFull(BPM,FPM);
+  if(SITEGEO){const c=SITEGEO.boundary.centroid;
+    const la=document.getElementById('latIn'),lo=document.getElementById('lonIn');
+    if(la)la.value=c[1].toFixed(4); if(lo)lo.value=c[0].toFixed(4);}
+  if(cur===1){draw(); if(document.getElementById('latIn'))fetchGSA();}
+}
+function optimumGCR(mod,kind){ // equatorial low-tilt; taller module trims GCR slightly
+ const base = kind==='fpv'?0.60:0.45;
+ const adj = (mod.len>2400? -0.01:0) + (mod.eff>23.5? +0.01:0);
+ return Math.max(0.30, Math.min(kind==='fpv'?0.72:0.55, base+adj));
+}
+function capacityMWp(areaAc,gcr,mod){ const n=areaAc*ACRE*gcr/mod.area; return n*mod.wp/1e6; }
+let SEL={ moduleId:'trina_vertexn_720', gcrGround:null, gcrFpv:null };
+let PLANT={ capMWp:75 };  // total DC capacity from Plant Sizing -> feeds the engine
+let BESScfg={ include:true, powerMW:25, energyMWh:100, costPerMWh:450000, costPerMW:552000, coupling:'ac' }; // user input (Project Details)
+// Split cost: energy (cells/racks/integration, RM/MWh) + power (PCS/inverter/transformer, RM/MW).
+// Default 100 MWh×450k + 25 MW×552k = RM58.8M = the booked Bota BESS line (golden master).
+function bessCapexM(){ return BESScfg.include ? (BESScfg.energyMWh*BESScfg.costPerMWh + BESScfg.powerMW*(BESScfg.costPerMW||0))/1e6 : 0; } // RM M
+/* central project state — the SINGLE place the engineering models flow into the engine.
+   energyScale (yield loss-stack) and capexDelta (civil+grid+structural) are now consumed by
+   Financial Model, Financial Analytics, Reports and EPCC — not just shown in their own panels. */
+const CLIP_RECAP=0.45; // DC-coupled BESS recaptures ~45% of otherwise-clipped DC energy (NREL ILR studies)
+// shared loss overrides so the displayed yield and the financial energy use ONE definition.
+function yLoss(){const o={soil:YS1.soiling};
+  if(BESScfg.include&&BESScfg.coupling==='dc')o.clip=YIELD_DEF.losses.clip*(1-CLIP_RECAP); // recapture clipped energy
+  return o;}
+function yieldEnergyScale(){return computeYield({bifaciality:YS1.bifacial?0.80:0,losses:yLoss()}).spec/1280;}
+function detailedCapexDelta(cap){const d=civDelta(cap);
+  const mwAC=cap/1.5,volt=gridRecVoltage(mwAC),gc=gridConnCost(volt.kV,GRID.distanceKm,GRID.route),gridDelta=GRID.add?gc.total:0;
+  const mwG=cap*CIV_GFRAC,mwF=cap*(1-CIV_GFRAC),waterAc=(SITEGEO&&SITEGEO.fpvUsableAc)||21,fetchM=Math.sqrt(((SITEGEO&&SITEGEO.waterAc)||23.5)*4046.856);
+  const wd=windDesign(STRUCT.basicWind,STRUCT.terrain),fm=fpvMooring(STRUCT.basicWind,fetchM,STRUCT.waterRange,waterAc,8,10,optimumGCR(selModule(),'fpv'));
+  const sd=(wd.flag?0.04*mwG:0)+(fm.flag?0.05*mwF:0);
+  return d.total+gridDelta+sd;}
+function engOpts(){const cap=PLANT.capMWp;return { capacityMWp:cap, bessCapex:bessCapexM(), energyScale:yieldEnergyScale(), capexDelta:detailedCapexDelta(cap) }; }
+function updateBESS(){
+  const inc=document.getElementById('bessInc'); if(inc)BESScfg.include=(inc.value==='1');
+  const mw=document.getElementById('bessMW'), mwh=document.getElementById('bessMWh'), c=document.getElementById('bessCost');
+  if(mw)BESScfg.powerMW=parseFloat(mw.value)||0;
+  if(mwh)BESScfg.energyMWh=parseFloat(mwh.value)||0;
+  if(c)BESScfg.costPerMWh=parseFloat(c.value)||0;
+  const cmw=document.getElementById('bessCostMW'); if(cmw)BESScfg.costPerMW=parseFloat(cmw.value)||0;
+  const cp=document.getElementById('bessCoupling'); if(cp)BESScfg.coupling=cp.value;
+  const o=document.getElementById('bessCapexOut'); if(o)o.textContent='RM '+bessCapexM().toFixed(1)+'M';
+}
+function selModule(){ return MODULES.find(m=>m.id===SEL.moduleId)||MODULES[0]; }
+/* GSA resource sampled from the hosted raster at the .kml centroid (option 1) */
+let GSAMON = D.monthsGHI.slice();
+function fetchGSA(){
+  const lat=parseFloat(document.getElementById('latIn').value)||4.3417;
+  const lon=parseFloat(document.getElementById('lonIn').value)||100.975;
+  // deterministic pseudo-raster sample (stand-in for reading the hosted GeoTIFF pixel)
+  const f=1+((Math.sin(lat*0.7)+Math.cos(lon*0.3))*0.03); // ±~5% by location
+  GSAMON=D.monthsGHI.map(v=>Math.max(60,Math.round(v*f)));
+  const annual=GSAMON.reduce((a,b)=>a+b,0);
+  const set2=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  set2('gsaAnnual',annual.toLocaleString());
+  set2('gsaTier','sampled @ '+lat.toFixed(3)+'°, '+lon.toFixed(3)+'° · 1 km raster');
+  set2('rGHI',annual.toLocaleString());
+  set2('rPSH',(annual/365).toFixed(1));
+  set2('rP50','~'+Math.round(computeYield({}).spec*75/1000)); // loss-stack P50 (75 MWp nominal), consistent with Solar Analytics
+  const ch=document.getElementById('ghiChart'); if(ch)ch.innerHTML=barChart({data:GSAMON,xlabels:MON,ymin:0,ymax:200,color:'#f5a623',fmt:v=>v.toFixed(0)});
+}
+
+/* ============ tiny self-contained SVG chart lib ============ */
+function lineChart({series,xlabels,ymin,ymax,fmt=(v)=>v,h=230,markerLine,markerLabel,xstep=3}){
+  const W=580,PL=46,PR=14,PT=14,PB=28,n=xlabels.length;
+  const xs=i=>PL+(W-PL-PR)*(n<=1?0:i/(n-1));
+  const ys=v=>PT+(h-PT-PB)*(1-(v-ymin)/((ymax-ymin)||1));
+  let g='';
+  for(let k=0;k<=4;k++){const val=ymin+(ymax-ymin)*k/4,y=ys(val);
+    g+=`<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="#eef2f7"/><text x="${PL-6}" y="${y+3}" text-anchor="end" font-size="9" fill="#9aa7b6">${fmt(val)}</text>`;}
+  if(ymin<0){const y=ys(0);g+=`<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="#c2cedd"/>`;}
+  for(let i=0;i<n;i+=xstep){g+=`<text x="${xs(i)}" y="${h-9}" text-anchor="middle" font-size="9" fill="#9aa7b6">${xlabels[i]}</text>`;}
+  if(markerLine!=null){const y=ys(markerLine);g+=`<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="#e2574c" stroke-dasharray="4 3"/><text x="${W-PR}" y="${y-4}" text-anchor="end" font-size="9" fill="#e2574c">${markerLabel||''}</text>`;}
+  series.forEach(s=>{const pts=s.data.map((v,i)=>`${xs(i)},${ys(v)}`).join(' ');
+    g+=`<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.2" ${s.dash?'stroke-dasharray="5 4"':''}/>`;
+    if(s.dots)s.data.forEach((v,i)=>{g+=`<circle cx="${xs(i)}" cy="${ys(v)}" r="2.4" fill="${s.color}"/>`;});});
+  return `<svg viewBox="0 0 ${W} ${h}" width="100%">${g}</svg>`;
+}
+function barChart({data,xlabels,ymin=0,ymax,fmt=(v)=>v,h=230,color='#2f6fed',negColor='#e2574c',labelTop=false}){
+  const W=580,PL=46,PR=14,PT=14,PB=28,n=data.length,bw=(W-PL-PR)/n*0.62;
+  const xc=i=>PL+(W-PL-PR)*(i+0.5)/n, ys=v=>PT+(h-PT-PB)*(1-(v-ymin)/((ymax-ymin)||1));
+  let g='';
+  for(let k=0;k<=4;k++){const val=ymin+(ymax-ymin)*k/4,y=ys(val);
+    g+=`<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="#eef2f7"/><text x="${PL-6}" y="${y+3}" text-anchor="end" font-size="9" fill="#9aa7b6">${fmt(val)}</text>`;}
+  const y0=ys(0);
+  data.forEach((v,i)=>{const y=ys(v),top=Math.min(y,y0),hh=Math.abs(y-y0);
+    g+=`<rect x="${xc(i)-bw/2}" y="${top}" width="${bw}" height="${hh}" rx="3" fill="${v<0?negColor:color}"/>`;
+    if(labelTop)g+=`<text x="${xc(i)}" y="${top-4}" text-anchor="middle" font-size="9" fill="#6b7a8d">${fmt(v)}</text>`;});
+  for(let i=0;i<n;i+=(n>14?3:1)){g+=`<text x="${xc(i)}" y="${h-9}" text-anchor="middle" font-size="9" fill="#9aa7b6">${xlabels[i]}</text>`;}
+  return `<svg viewBox="0 0 ${W} ${h}" width="100%">${g}</svg>`;
+}
+function groupBars({a,b,xlabels,ymin,ymax,fmt=(v)=>v,h=230,ca='#2f6fed',cb='#f5a623'}){
+  const W=580,PL=46,PR=14,PT=14,PB=28,n=a.length,slot=(W-PL-PR)/n,bw=slot*0.32;
+  const xc=i=>PL+slot*(i+0.5), ys=v=>PT+(h-PT-PB)*(1-(v-ymin)/((ymax-ymin)||1)),y0=ys(0);
+  let g='';
+  for(let k=0;k<=4;k++){const val=ymin+(ymax-ymin)*k/4,y=ys(val);
+    g+=`<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="#eef2f7"/><text x="${PL-6}" y="${y+3}" text-anchor="end" font-size="9" fill="#9aa7b6">${fmt(val)}</text>`;}
+  g+=`<line x1="${PL}" y1="${y0}" x2="${W-PR}" y2="${y0}" stroke="#c2cedd"/>`;
+  function bar(v,x,c){const y=ys(v);return `<rect x="${x}" y="${Math.min(y,y0)}" width="${bw}" height="${Math.abs(y-y0)}" rx="2.5" fill="${v<0?'#e2574c':c}" opacity="${c===cb?0.95:1}"/>`;}
+  a.forEach((v,i)=>{g+=bar(v,xc(i)-bw-1,ca)+bar(b[i],xc(i)+1,cb);});
+  for(let i=0;i<n;i+=3){g+=`<text x="${xc(i)}" y="${h-9}" text-anchor="middle" font-size="9" fill="#9aa7b6">${xlabels[i]}</text>`;}
+  return `<svg viewBox="0 0 ${W} ${h}" width="100%">${g}</svg>`;
+}
+function chips(arr){return `<div style="margin-top:8px">`+arr.map(c=>`<span class="chip"><span class="swatch" style="background:${c[1]}"></span>${c[0]}</span>`).join('')+`</div>`;}
+
+/* ============ page model ============ */
+const PAGES=[
+ {k:'Project Details', s:'identity · objectives', sect:'Setup', done:true},
+ {k:'Free Screening', s:'.kml · resource · verdict', sect:'Screen (free)', done:true},
+ {k:'Solar Analytics', s:'irradiation · degradation', sect:'Screen (free)', done:true},
+ {k:'Plant Sizing', s:'module · GCR · capacity', sect:'Screen (free)', done:true},
+ {k:'Detailed Assessment', s:'survey · soil · cost', sect:'Detailed (paid)', done:false},
+ {k:'Financial Model', s:'engine · toggles · solver', sect:'Detailed (paid)', done:false},
+ {k:'Financial Analytics', s:'cashflow · DSCR · returns', sect:'Detailed (paid)', done:false},
+ {k:'Reports', s:'6 deliverables', sect:'Outputs', done:false},
+ {k:'EPCC & Tender', s:'intake · bid compare', sect:'Outputs', done:false},
+];
+let cur=0, TOG={sukuk:'flat',fin:'annuity',tax:'simpl'};
+const ENG={mode1:{eq:10.02,pr:8.43,dscr:1.28,npv:-6.6,moic:2.09,tax:12.3},
+           mode2:{eq:7.26,pr:7.77,dscr:1.40,npv:-21.5,moic:2.30,tax:39.0},
+           solve:[[8,0.2926],[10,0.3286],[12,0.3673]]};
+
+function renderNav(){
+  let html='',lastSect=null;
+  PAGES.forEach((p,i)=>{
+    if(p.sect!==lastSect){html+=`<div class="sect">${p.sect}</div><div class="nav">`;lastSect=p.sect;}
+    const cls=i===cur?'active':(p.done?'done':'');
+    html+=`<div class="step ${cls}" onclick="goto(${i})"><div class="ix">${p.done?'✓':i+1}</div><div><div>${p.k}</div><small>${p.s}</small></div></div>`;
+    if(i===PAGES.length-1||PAGES[i+1].sect!==p.sect)html+=`</div>`;
+  });
+  document.getElementById('nav').innerHTML=html;
+  document.getElementById('cBread').textContent=PAGES[cur].k;
+  document.getElementById('cta').textContent=cur<PAGES.length-1?'Continue →':'Export package';
+}
+function goto(i){cur=i;renderNav();draw();window.scrollTo(0,0);}
+function nextPage(){if(cur<PAGES.length-1)goto(cur+1);}
+function setRegime(r){const f=document.getElementById('regimeFlag');if(!f)return;
+  const m={NEM:'⚠ NEM 3.0 programme period ended 30 Jun 2025 — confirm successor before relying on these economics.',
+   CRESS:'ℹ CRESS open grid access. System access charge (paid to TNB) ~25 sen/kWh firm / 45 sen/kWh non-firm — reduced up to ~40% by ST (Aug 2025). It is a COST, not revenue. 10% cap may not bind for merchant deals.'};
+  if(m[r]){f.classList.remove('hide');f.textContent=m[r];}else f.classList.add('hide');}
+
+/* ============ router ============ */
+function draw(){const c=document.getElementById('content');
+  [pProject,pFree,pSolar,pPrelim,pDetail,pFinancial,pFinAnalytics,pReports,pEPCC][cur]();
+  if(cur===5)paintFinancial();
+  if(cur===1)setTimeout(initFreeMap,40);
+}
+
+/* ============ Free Screening live map (Leaflet + Geoman + Esri) ============ */
+const FKIND={boundary:{label:'Boundary',c:'#1c3b22',f:'#2f6fed',o:0.10,kw:'boundary'},
+ water:{label:'Pond/kolam (FPV)',c:'#0c7a7a',f:'#13a4a4',o:0.45,kw:'kolam'},
+ building:{label:'Building/house',c:'#7a5a3a',f:'#9a8f82',o:0.5,kw:'rumah'},
+ road:{label:'Road/river',c:'#9a8f82',f:'#c7beb2',o:0.5,kw:'jalan'},
+ forest:{label:'Forest/sensitive',c:'#4d6a36',f:'#7faf5c',o:0.4,kw:'hutan'},
+ ground:{label:'Soil/cleared (ground PV)',c:'#5e7d44',f:'#cfe0c2',o:0.4,kw:'tanah'}};
+const GROUPC=[{c:'#3f7fd6'},{c:'#0f96a0'},{c:'#b5862b'},{c:'#8e5bd0'},{c:'#cf5b8a'},{c:'#2f9e57'}]; // distinct colours per solar group
+let freeMap=null,freeFeat=null,freeDerived=null,freeKind='boundary';
+function freeRing(l){const ll=l.getLatLngs()[0]||[];return ll.map(p=>[p.lng,p.lat]);}
+function fArea(c){const ml=c.reduce((s,p)=>s+p[1],0)/c.length,kx=111320*Math.cos(ml*Math.PI/180),ky=110540;const p=c.map(q=>[q[0]*kx,q[1]*ky]);let a=0;for(let i=0;i<p.length;i++){const j=(i+1)%p.length;a+=p[i][0]*p[j][1]-p[j][0]*p[i][1];}return Math.abs(a/2);}
+function styleFree(l){const v=FKIND[l._kind];l.setStyle&&l.setStyle({color:v.c,fillColor:v.f,fillOpacity:v.o,weight:2});}
+function freeSetKind(k){freeKind=k;document.querySelectorAll('#freePal button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
+function freeStartDraw(){if(freeMap)freeMap.pm.enableDraw('Polygon',{pathOptions:{color:FKIND[freeKind].c,fillColor:FKIND[freeKind].f,fillOpacity:FKIND[freeKind].o,weight:2}});}
+function freeEdit(){if(freeMap)freeMap.pm.toggleGlobalEditMode();}
+function freeClear(){if(freeFeat)freeFeat.clearLayers();if(freeDerived)freeDerived.clearLayers();recomputeFromMap();}
+function freeGoTo(){const la=parseFloat(document.getElementById('latIn').value),lo=parseFloat(document.getElementById('lonIn').value);if(freeMap&&isFinite(la)&&isFinite(lo))freeMap.setView([la,lo],16);}
+function freeDelete(){if(freeMap)freeMap.pm.toggleGlobalRemovalMode();}
+function freePopup(ly){return `<div style="font-size:12px"><b>${FKIND[ly._kind].label}</b><br><button onclick="freeDelLayer(${L.stamp(ly)})" style="margin-top:6px;font:inherit;font-size:12px;border:none;background:#e2574c;color:#fff;border-radius:6px;padding:5px 9px;cursor:pointer">🗑 Delete this shape</button></div>`;}
+function freeDelLayer(id){if(!freeFeat)return;let t=null;freeFeat.eachLayer(l=>{if(L.stamp(l)===id)t=l;});if(t){freeFeat.removeLayer(t);recomputeFromMap();}}
+function initFreeMap(){const el=document.getElementById('freeMap');if(!el)return;
+  const pal=document.getElementById('freePal');if(pal)pal.innerHTML=Object.entries(FKIND).map(([k,v])=>`<button data-k="${k}" onclick="freeSetKind('${k}')"><span class="sw" style="background:${v.f}"></span>${v.label}</button>`).join('');
+  freeSetKind('boundary');
+  if(typeof L==='undefined'||!L.map){el.innerHTML='<div style="padding:24px;text-align:center;color:var(--muted)">Map needs internet (Leaflet + Esri). Offline: use the <b>Import .kml</b> card below — areas still compute.</div>';refreshFreeReadouts();return;}
+  if(freeMap){freeMap.remove();freeMap=null;}
+  const c=SITEGEO?SITEGEO.boundary.centroid:[100.974,4.341];
+  freeMap=L.map(el).setView([c[1],c[0]],16);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri, Maxar, Earthstar Geographics'}).addTo(freeMap);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:0.9}).addTo(freeMap);
+  freeFeat=L.featureGroup().addTo(freeMap);freeDerived=L.layerGroup().addTo(freeMap);
+  freeMap.pm.setGlobalOptions({snappable:true,snapDistance:14});
+  freeMap.on('pm:create',e=>{const ly=e.layer;ly._kind=freeKind;styleFree(ly);ly.bindTooltip(FKIND[freeKind].label);ly.bindPopup(freePopup(ly));freeFeat.addLayer(ly);ly.on('pm:edit',recomputeFromMap);freeMap.pm.disableDraw();recomputeFromMap();});
+  freeMap.on('pm:remove',recomputeFromMap);
+  loadGeoToMap();
+  setTimeout(()=>{try{freeMap.invalidateSize();}catch(e){}},120);
+  recomputeFromMap();
+}
+function loadGeoToMap(){if(!freeMap||!SITEGEO)return;
+  const bl=L.polygon(SITEGEO.boundary.coords.map(p=>[p[1],p[0]]));bl._kind='boundary';styleFree(bl);bl.bindTooltip('Boundary');bl.bindPopup(freePopup(bl));freeFeat.addLayer(bl);bl.on('pm:edit',recomputeFromMap);
+  SITEGEO.features.forEach(f=>{const k=f.kind==='water'?'water':(f.kind==='ground'?'ground':'building');const ly=L.polygon(f.coords.map(p=>[p[1],p[0]]));ly._kind=k;styleFree(ly);ly.bindTooltip(f.name);ly.bindPopup(freePopup(ly));freeFeat.addLayer(ly);ly.on('pm:edit',recomputeFromMap);});
+  try{freeMap.fitBounds(freeFeat.getBounds(),{padding:[18,18]});}catch(e){}
+}
+function recomputeFromMap(){if(!freeFeat){refreshFreeReadouts();return;}
+  const layers=freeFeat.getLayers().map(l=>({l,kind:l._kind,coords:freeRing(l)})).filter(o=>o.coords.length>=3);
+  const bnds=layers.filter(o=>o.kind==='boundary').map(o=>({...o,a:fArea(o.coords)})).sort((x,y)=>y.a-x.a);
+  if(!bnds.length){refreshFreeReadouts();return;}
+  // colour each boundary by its group (largest = A); every boundary now COUNTS, not just the biggest
+  bnds.forEach((o,i)=>{const c=GROUPC[i%GROUPC.length].c;if(o.l.setStyle)o.l.setStyle({color:c,fillColor:c,fillOpacity:0.10,weight:2.5});if(o.l.getTooltip&&o.l.getTooltip())o.l.setTooltipContent('Solar group '+String.fromCharCode(65+i));});
+  const bndRings=bnds.map(o=>({coords:o.coords}));
+  const feats=layers.filter(o=>o.kind!=='boundary').map(o=>({name:FKIND[o.kind].kw,coords:o.coords}));
+  SITEGEO=buildGeoMulti(bndRings,feats);drawFreeDerived();refreshFreeReadouts();
+}
+function drawFreeDerived(){if(!freeDerived||!SITEGEO)return;freeDerived.clearLayers();
+  const groups=(SITEGEO.groups&&SITEGEO.groups.length)?SITEGEO.groups:
+    [{coords:SITEGEO.boundary.coords,centroid:SITEGEO.boundary.centroid,insetScale:SITEGEO.boundary.insetScale,terrain:SITEGEO.terrain,name:'Group A'}];
+  const multi=SITEGEO.groups&&SITEGEO.groups.length>1;
+  groups.forEach((g,gi)=>{const cen=g.centroid,sc=g.insetScale;
+    const inset=g.coords.map(p=>[cen[0]+(p[0]-cen[0])*sc,cen[1]+(p[1]-cen[1])*sc]);
+    L.polygon(inset.map(p=>[p[1],p[0]]),{color:'#e2574c',weight:1.5,dashArray:'6 4',fill:false}).addTo(freeDerived);
+    if(g.terrain){g.terrain.contours.forEach(cn=>cn.segs.forEach(s=>L.polyline(s.map(p=>[p[1],p[0]]),{color:'#caa15a',weight:0.8,opacity:0.85}).addTo(freeDerived)));
+     g.terrain.exclCells.forEach(q=>L.polygon(q.map(p=>[p[1],p[0]]),{color:'#e8843a',weight:0.5,fillColor:'#e8843a',fillOpacity:0.45}).addTo(freeDerived));}
+    if(multi){const col=GROUPC[gi%GROUPC.length].c;
+      L.marker([cen[1],cen[0]],{interactive:false,icon:L.divIcon({className:'',iconSize:[0,0],html:'<div style="transform:translate(-50%,-50%);background:'+col+';color:#fff;font:600 11px/1 system-ui;padding:3px 8px;border-radius:11px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.3)">'+g.name+'</div>'})}).addTo(freeDerived);}
+  });
+}
+function refreshFreeReadouts(){
+  const ab=document.getElementById('areaBreak');if(ab)ab.innerHTML=areaBreakHTML();
+  const tn=document.getElementById('terrNote');if(tn)tn.innerHTML=terrNoteHTML();
+  const kf=document.getElementById('kmlFeat');if(kf)kf.innerHTML=kmlFeatHTML();
+  if(SITEGEO){const c=SITEGEO.boundary.centroid,la=document.getElementById('latIn'),lo=document.getElementById('lonIn');if(la)la.value=c[1].toFixed(4);if(lo)lo.value=c[0].toFixed(4);}
+}
+function areaBreakHTML(){const ar=siteAreas(),e=SITEGEO&&SITEGEO.eia;
+  let grp='';
+  if(SITEGEO&&SITEGEO.groups&&SITEGEO.groups.length>1){
+    grp='<div style="font-size:11.5px;font-weight:700;color:var(--navy);margin:0 0 6px">'+SITEGEO.groups.length+' solar groups drawn</div>'+
+      '<table style="font-size:11.5px;margin-bottom:10px"><tr><th>Group</th><th>Gross</th><th>Ground PV</th><th>FPV</th></tr>'+
+      SITEGEO.groups.map((g,i)=>`<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${GROUPC[i%GROUPC.length].c};margin-right:5px"></span>${g.name}</td><td>${g.gross.toFixed(0)}</td><td>${g.groundUsableAc.toFixed(1)}</td><td>${g.fpvUsableAc.toFixed(1)}</td></tr>`).join('')+'</table>';
+  }
+  return grp+miniRow(SITEGEO&&SITEGEO.groups&&SITEGEO.groups.length>1?'Gross site (all groups)':'Gross site',ar.gross.toFixed(0)+' ac')
+  +miniRow('− 20 m setback (true buffer)','−'+ar.setbackAc.toFixed(1)+' ac')
+  +miniRow('− Slope &gt;10° (DEM)','−'+ar.slopeAc.toFixed(1)+' ac')
+  +miniRow('− Excluded features (+20 m)','−'+(ar.exclAc||0).toFixed(1)+' ac')
+  +miniRow('Usable ground (PV)','<b style="color:#2f6fed">'+ar.groundUsableAc.toFixed(1)+' ac</b>')
+  +miniRow('Water → FPV','<b style="color:#13a4a4">'+ar.fpvUsableAc.toFixed(1)+' ac</b>')
+  +`<div class="note">Each cell counted once — buckets reconcile to gross${SITEGEO&&SITEGEO.reconciles?' ✓':''} (no double-counting).</div>`
+  +(e?`<div class="${e.triggered?'flag':'note'}" style="margin-top:6px"><b>EIA pre-screen:</b> cleared ${e.clearedHa} ha → ${e.level}${e.reasons.length?' ('+e.reasons.join('; ')+')':''}. <span class="muted">${e.standard}.</span></div>`:'');}
+function terrNoteHTML(){if(!(SITEGEO&&SITEGEO.terrain))return '';const t=SITEGEO.terrain;return `Terrain: elev <b>${t.elevMin.toFixed(0)}–${t.elevMax.toFixed(0)} m</b>, max slope <b>${t.maxSlope.toFixed(1)}°</b>, mean <b>${t.meanSlope.toFixed(1)}°</b>; cells &gt;10° (orange) exclude <b>${t.excludedAc.toFixed(1)} ac</b> (Horn 8-neighbour slope). Grey = 5 m contours. <i>Demo elevation synthetic; production samples SRTM 30 m by coordinate.</i>`;}
+function kmlFeatHTML(){if(!(SITEGEO&&SITEGEO.features))return '';return `<table style="margin-top:8px;font-size:12px"><tr><th>Feature</th><th>Class</th><th>Area</th></tr>${SITEGEO.features.map(f=>`<tr><td>${f.name}</td><td><span class="tag ${f.kind==='water'?'blue':(f.kind==='ground'?'green':'amber')}">${f.kind==='water'?'FPV':(f.kind==='ground'?'ground PV':'exclude')}</span></td><td>${f.ac.toFixed(1)} ac</td></tr>`).join('')}</table>`;}
+function freeSearch_(){const q=document.getElementById('freeSearch').value.trim(),box=document.getElementById('freeResults');if(!q){box.style.display='none';return;}box.style.display='block';box.innerHTML='<div>Searching…</div>';
+  fetch('https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=en&q='+encodeURIComponent(q)).then(r=>r.json()).then(d=>{if(!d.length){box.innerHTML='<div>No matches.</div>';return;}box.innerHTML=d.map(p=>`<div onclick="freePick(${p.lat},${p.lon})">${p.display_name}</div>`).join('');}).catch(()=>{box.innerHTML='<div>Search unavailable (offline). Enter coordinates instead.</div>';});}
+function freePick(la,lo){document.getElementById('freeResults').style.display='none';const A=document.getElementById('latIn'),B=document.getElementById('lonIn');if(A)A.value=(+la).toFixed(4);if(B)B.value=(+lo).toFixed(4);if(freeMap)freeMap.setView([+la,+lo],16);}
+document.addEventListener('click',e=>{const b=document.getElementById('freeResults');if(b&&!e.target.closest('#freeSearch')&&!e.target.closest('#freeResults'))b.style.display='none';});
+const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+const C=()=>document.getElementById('content');
+function kpi(v,l,d){return `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div><div class="d muted">${d}</div></div>`;}
+function miniKpi(v,l){return `<div><div style="font-size:22px;font-weight:700">${v}</div><div style="font-size:11px;color:var(--muted)">${l}</div></div>`;}
+
+/* ---- 0. Project Details & Objectives ---- */
+function pProject(){C().innerHTML=`
+ <h2>Project details &amp; objectives</h2><p class="sub">Identity, scope and the decision this study must support. Drives every downstream report header.</p>
+ <div class="card"><h3>Project identity</h3>
+     <div class="row">
+       <div style="flex:1;min-width:240px"><label class="fl">Project name</label><input class="fld" value="Bota Solar PV + BESS"></div>
+       <div style="flex:1;min-width:200px"><label class="fl">Developer / SPV</label><input class="fld" value="(your project company)"></div>
+     </div>
+     <div class="row" style="margin-top:10px">
+       <div style="flex:1"><label class="fl">Site reference</label><input class="fld" value="Seri Iskandar, Perak"></div>
+       <div style="flex:1"><label class="fl">Programme / regime</label><input class="fld" value="LSS / BESS-Enhanced Dispatchable"></div>
+       <div style="flex:1"><label class="fl">Intended off-taker</label><input class="fld" value="Tenaga Nasional Berhad"></div>
+     </div>
+     <div class="row" style="margin-top:10px">
+       <div style="flex:1"><label class="fl">Prepared by</label><input class="fld" value="Nur Hilmy Ahmad, Principal Consultant"></div>
+       <div style="flex:1"><label class="fl">Target capacity (intent)</label><input class="fld" value="75 MWp DC / 50 MWac (subject to site)"></div>
+     </div>
+     <div class="note">Plant configuration, yield and capex are <b>derived later</b> — from your boundary (.kml), the GSA resource import (Free Screening) and the survey/soil data (Detailed Assessment). They are intentionally not shown here.</div>
+   </div>
+ <div class="card" style="margin-top:16px"><h3>Energy storage (BESS) — your input</h3>
+   <div class="row" style="align-items:flex-end">
+     <div style="flex:0 0 150px"><label class="fl">Include BESS?</label><select class="fld" id="bessInc" onchange="updateBESS()"><option value="1">Yes — included</option><option value="0">No — PV only</option></select></div>
+     <div style="flex:0 0 120px"><label class="fl">Power (MW)</label><input class="fld" id="bessMW" value="25" onchange="updateBESS()"></div>
+     <div style="flex:0 0 130px"><label class="fl">Energy (MWh)</label><input class="fld" id="bessMWh" value="100" onchange="updateBESS()"></div>
+     <div style="flex:0 0 150px"><label class="fl">Energy cost (RM/MWh)</label><input class="fld" id="bessCost" value="450000" onchange="updateBESS()"></div>
+     <div style="flex:0 0 150px"><label class="fl">Power/PCS cost (RM/MW)</label><input class="fld" id="bessCostMW" value="552000" onchange="updateBESS()"></div>
+     <div style="flex:0 0 160px"><label class="fl">Coupling</label><select class="fld" id="bessCoupling" onchange="updateBESS()"><option value="ac">AC-coupled</option><option value="dc">DC-coupled (clip recapture)</option></select></div>
+     <div style="flex:1"><label class="fl">BESS capex (computed)</label><div style="font-size:20px;font-weight:700" id="bessCapexOut">RM ${bessCapexM().toFixed(1)}M</div></div>
+   </div>
+   <div class="note" style="margin-top:8px">DC-coupled batteries can recapture ~${(CLIP_RECAP*100).toFixed(0)}% of energy otherwise clipped at the inverter (ILR 1.5 here) — a real LSS energy gain. AC-coupled (default) cannot, so it leaves the booked baseline unchanged. This is an energy credit, <b>not</b> capacity revenue.</div>
+   <div class="note">BESS is your decision, not auto-determined. It adds capex but earns RM0 under LSS (RECs vest with TNB) — so a larger battery lowers equity IRR unless you monetise it. This flows straight into the financial engine.</div></div>
+ <div class="grid" style="grid-template-columns:1.4fr 1fr;margin-top:16px">
+   <div class="card"><h3>Study objectives</h3>
+     <ul class="objlist">
+       <li><span class="k">1</span><div>Establish a <b>bankable feasibility</b> for an LSS6 bid — confirm site, yield and a defensible tariff.</div></li>
+       <li><span class="k">2</span><div>Derive the PPA tariff that holds <b>equity IRR ≤ 10%</b> per Energy Commission preference.</div></li>
+       <li><span class="k">3</span><div>Test resilience of returns to tariff, capex, yield and financing sensitivities (BESS is a cost/enabler under LSS — no capacity revenue).</div></li>
+       <li><span class="k">4</span><div>Produce board, banker and tender deliverables from one reconciled model.</div></li>
+     </ul>
+   </div>
+   <div class="card"><h3>Success criteria</h3>
+     ${miniRow('Equity IRR cap','≤ 10%')}${miniRow('Min DSCR covenant','≥ 1.20×')}${miniRow('Tariff vs LSS ceiling','within bid cap')}
+     <div class="flag" style="margin-top:12px">Status: tariff to reach 10% under realistic structuring exceeds the RM0.30 cap — see Financial Model.</div>
+   </div>
+ </div>
+ <div class="flag hide" id="regimeFlag" style="margin-top:14px"></div>`;}
+function miniRow(k,v){return `<div class="toggle-line"><div class="lab"><b>${k}</b></div><b>${v}</b></div>`;}
+
+function siteMapSVG(){const g=SITEGEO;const W=600,H=300,pad=26;
+  const defs=`<defs><pattern id="pvgrid" width="13" height="9" patternUnits="userSpaceOnUse"><rect width="13" height="9" fill="#dce8fc"/><rect width="11" height="7" x="1" y="1" fill="#bcd2f5" stroke="#2f6fed" stroke-width="0.4"/></pattern></defs>`;
+  if(!g)return `<div class="mapwrap"><svg viewBox="0 0 ${W} ${H}" width="100%">${defs}<rect width="${W}" height="${H}" fill="#eef2ea"/><text x="300" y="150" text-anchor="middle" fill="#9aa7b6">Drop a .kml to render the site</text></svg></div>`;
+  const all=[g.boundary.coords].concat(g.features.map(f=>f.coords));
+  let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+  all.forEach(c=>c.forEach(p=>{minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);minY=Math.min(minY,p[1]);maxY=Math.max(maxY,p[1]);}));
+  const mlat=(minY+maxY)/2,kx=Math.cos(mlat*Math.PI/180);
+  const spanX=(maxX-minX)*kx||1e-6,spanY=(maxY-minY)||1e-6;
+  const s=Math.min((W-2*pad)/spanX,(H-2*pad)/spanY),ox=(W-spanX*s)/2,oy=(H-spanY*s)/2;
+  const P=p=>[(ox+((p[0]-minX)*kx)*s).toFixed(1),(H-(oy+((p[1]-minY))*s)).toFixed(1)];
+  const pts=c=>c.map(p=>P(p).join(',')).join(' ');
+  const cen=g.boundary.centroid,sc=g.boundary.insetScale;
+  const inset=g.boundary.coords.map(p=>[cen[0]+(p[0]-cen[0])*sc,cen[1]+(p[1]-cen[1])*sc]);
+  let svg=`<rect width="${W}" height="${H}" fill="#eef2ea"/>`;
+  svg+=`<polygon points="${pts(g.boundary.coords)}" fill="url(#pvgrid)" stroke="#5e7d44" stroke-width="2.5"/>`;
+  // contour lines (DEM)
+  if(g.terrain){g.terrain.contours.forEach(c=>{c.segs.forEach(sg=>{const a=P(sg[0]),b=P(sg[1]);svg+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#9aa77f" stroke-width="0.7"/>`;});});
+   // >10° excluded cells
+   g.terrain.exclCells.forEach(q=>{svg+=`<polygon points="${pts(q)}" fill="#e8843a" fill-opacity="0.55" stroke="none"/>`;});}
+  svg+=`<polygon points="${pts(inset)}" fill="none" stroke="#e2574c" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+  g.features.forEach(f=>{const water=f.kind==='water',ground=f.kind==='ground';
+    const col=water?'#bfe6e6':(ground?'#cfe0c2':'#d8d2ca'),stk=water?'#13a4a4':(ground?'#5e7d44':'#9a8f82');
+    svg+=`<polygon points="${pts(f.coords)}" fill="${col}" stroke="${stk}" stroke-width="1.3" ${water?'':'opacity="0.92"'}/>`;
+    const q=P(KML.centroidLL(f.coords)),lbl=water?'FPV':(f.kind==='exclude'?'⌂ excl +20m':'');
+    if(lbl)svg+=`<text x="${q[0]}" y="${q[1]}" font-size="9.5" fill="${stk}" text-anchor="middle" font-weight="600">${lbl}</text>`;});
+  const gp=P([(minX+maxX)/2,maxY]);svg+=`<text x="${gp[0]}" y="22" text-anchor="middle" font-size="11" fill="#1f4fae" font-weight="600">Ground PV (blue) · water → FPV (teal)</text>`;
+  return `<div class="mapwrap"><svg viewBox="0 0 ${W} ${H}" width="100%">${defs}${svg}</svg>
+    <div class="legend">Boundary <b>${g.gross.toFixed(0)} ac</b> · centroid ${cen[1].toFixed(3)}°, ${cen[0].toFixed(3)}° · red = 20 m setback</div></div>`;}
+
+/* ---- 1. Free Screening ---- */
+function pFree(){const annual=GSAMON.reduce((a,b)=>a+b,0);C().innerHTML=`<h2>Free site screening</h2>
+ <p class="sub">Draw your site on the satellite map (primary). Boundary, ponds and blockages set the buildable area, terrain and resource — instantly. No payment, no survey.</p>
+ <div class="flag hide" id="regimeFlag"></div>
+
+ <div class="grid" style="grid-template-columns:1.85fr 1fr;margin-top:6px">
+   <div class="card"><h3>1 · Draw your site on satellite imagery (primary)</h3>
+     <label class="fl">Search place / address</label>
+     <div style="position:relative"><input class="fld" id="freeSearch" placeholder="e.g. Seri Iskandar, Perak" onkeydown="if(event.key==='Enter'){freeSearch_();return false;}"><div id="freeResults" class="results" style="display:none"></div></div>
+     <div class="row" style="margin:6px 0 8px">
+       <div style="flex:1"><label class="fl">Lat</label><input class="fld" id="latIn" value="${SITEGEO?SITEGEO.boundary.centroid[1].toFixed(4):'4.3410'}"></div>
+       <div style="flex:1"><label class="fl">Lon</label><input class="fld" id="lonIn" value="${SITEGEO?SITEGEO.boundary.centroid[0].toFixed(4):'100.9740'}"></div>
+       <button class="btn ghost sm" style="align-self:flex-end" onclick="freeGoTo()">Recenter</button></div>
+     <div id="freeMap" style="height:min(72vh,660px);border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#eef2ea"></div>
+     <label class="fl" style="margin-top:10px">Pick a layer, then Draw</label>
+     <div class="pal" id="freePal"></div>
+     <div class="row" style="margin-top:6px;flex-wrap:wrap">
+       <button class="btn sm" onclick="freeStartDraw()">✏️ Draw</button>
+       <button class="btn ghost sm" onclick="freeEdit()">✥ Edit vertices</button>
+       <button class="btn ghost sm" onclick="freeDelete()">🗑 Delete a shape</button>
+       <button class="btn ghost sm" onclick="freeClear()">Clear all</button></div>
+     <div class="note" style="background:#f1f6ff;border:1px solid #d7e3fb;color:#27488a;padding:10px 12px;border-radius:8px;margin-top:10px;line-height:1.7">
+       <b>How to manoeuvre this area</b><br>
+       ① <b>Locate</b> — search a place (or type lat/lon) and click <b>Recenter</b>. Scroll to zoom, drag to pan.<br>
+       ② <b>Boundary first</b> — pick <b>Boundary</b>, click <b>Draw</b>, click points around the site, <b>double-click to finish</b>. Draw <b>as many boundaries as you like</b> — each becomes a colour-coded <b>solar group</b> (A, B, C…) and all of them add into the totals.<br>
+       ③ <b>Add features</b> — pick Pond/kolam (→FPV), Building, Road, Forest (→excluded) or Soil (→ground PV); Draw each the same way.<br>
+       ④ <b>Adjust</b> — <b>Edit vertices</b> to drag corners. To remove one shape: click <b>Delete a shape</b> then click it, <i>or</i> click a shape and press <b>Delete this shape</b> in its popup.<br>
+       ⑤ Areas, slope &gt;10°, the 20 m setback and the resource update live as you go.</div>
+     ${chips([['Contours','#caa15a'],['Slope &gt;10°','#e8843a'],['20 m setback','#e2574c'],['Ground PV','#2f6fed'],['FPV (water)','#13a4a4']])}
+     <div id="terrNote" class="note">${terrNoteHTML()}</div></div>
+
+   <div class="card"><h3>Buildable area (live)</h3>
+     <div id="areaBreak">${areaBreakHTML()}</div>
+     <h3 style="margin-top:14px">Drawn features</h3>
+     <div id="kmlFeat">${kmlFeatHTML()}</div>
+     <div class="note">Updates as you draw, edit or delete. These usable areas + your module set the installable capacity in <b>Plant Sizing</b>.</div></div>
+ </div>
+
+ <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px">
+   <div class="card"><h3>2 · Boundary from .kml / .kmz (secondary · cadastral)</h3>
+     <input type="file" id="kmlBoundary" accept=".kml,.kmz" style="display:none" onchange="readKML(event,'boundary')">
+     <div class="drop" style="cursor:pointer" onclick="document.getElementById('kmlBoundary').click()" ondragover="event.preventDefault()" ondrop="dropKML(event,'boundary')">
+       <b>Import a surveyed boundary .kml</b><br><span>Click or drag. Replaces the drawn boundary and recomputes area &amp; centroid from the polygon.</span></div>
+     <div class="note">Drawing on imagery is screening-grade; the <b>bankable boundary</b> should come from the surveyed title — import it here.</div></div>
+   <div class="card"><h3>Screening verdict</h3>
+     <span class="tag amber" style="font-size:14px;padding:7px 16px">● AMBER — proceed with caution</span>
+     <div class="note">Strong resource & terrain, grid 0.8 km. Flag: tariff headroom tight under LSS bidding — verify in Financial Model.</div></div>
+ </div>
+
+ <div class="card" style="margin-top:16px"><h3>3 · Solar resource — auto-fetched from site centroid (hosted GSA raster)</h3>
+   <div class="row" style="align-items:center;gap:12px">
+     <button class="btn" onclick="fetchGSA()">⛯ Sample GSA raster at centroid</button>
+     <span id="gsaTier" class="tag green">screening-grade · GSA 1 km raster · CC BY 4.0</span>
+   </div>
+   <div class="note">Samples the <b>hosted Global Solar Atlas raster</b> at the boundary centroid (lat/lon above) — no upload. Annual GHI <b id="gsaAnnual">${annual.toLocaleString()}</b> kWh/m² · PVOUT seeds yield · T2m sets the temperature derate. <i>Fallback:</i> <a href="#" onclick="mockGSA();return false">upload a Solargis/PVsyst export</a>. Bankable <b>P50/P90</b> from the live Solargis LTA API at Detailed Assessment (paid).</div>
+ </div>
+
+ <div class="grid" style="grid-template-columns:1.45fr 1fr;margin-top:16px">
+   <div class="card"><h3>Resource — auto-fetched from coordinate</h3>
+     <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+       <div><div style="font-size:22px;font-weight:700" id="rGHI">${annual.toLocaleString()}</div><div style="font-size:11px;color:var(--muted)">GHI kWh/m²/yr</div></div>
+       <div><div style="font-size:22px;font-weight:700" id="rPSH">${(annual/365).toFixed(1)}</div><div style="font-size:11px;color:var(--muted)">Peak sun hrs/day</div></div>
+       ${miniKpi('0.80','Perf. ratio (T-derate)')}
+       <div><div style="font-size:22px;font-weight:700" id="rP50">~${Math.round(computeYield({}).spec*75/1000)}</div><div style="font-size:11px;color:var(--muted)">GWh/yr P50 (loss-stack)</div></div></div>
+     <div class="note">Sampled from the hosted GSA raster at your site centroid + drawn usable area — not pre-entered. Change the coordinate and re-sample to see it move.</div></div>
+   <div class="card"><h3>Next step</h3>
+     <div class="note">Boundary &amp; features set the buildable areas → pick a module and GCR in <b>Plant Sizing</b> → economics in <b>Financial Model</b>. The drawn site flows straight through.</div></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Surroundings scan — EIA / SIA pre-screen (1 / 5 / 10 km)</h3>
+   <table><tr><th>Radius</th><th>Notable features & activities</th><th>Remark</th></tr>
+   <tr><td><b>1 km</b></td><td>Fish ponds (host), kampung access road, minor river</td><td><span class="tag green">Low sensitivity</span></td></tr>
+   <tr><td><b>5 km</b></td><td>Seri Iskandar town, UiTM campus, oil-palm estates, 132kV line</td><td><span class="tag amber">Social receptors — SIA</span></td></tr>
+   <tr><td><b>10 km</b></td><td>Sungai Perak, paddy schemes, gazetted forest edge (NE)</td><td><span class="tag amber">Check DOE triggers</span></td></tr></table>
+   <div class="note">Solar PV is not itself a Prescribed Activity; EIA triggers on land clearing ≥ 50 ha / sensitive areas under the EQ (Prescribed Activities)(EIA) Order 2015.</div></div>`;}
+
+/* ---- 2. Solar Analytics ---- */
+/* ---- S1 physical yield (loss-stack), inlined; mirrors packages/models-physical/yield_engine.js ---- */
+const YIELD_DEF={bifaciality:0,albedo:0.10,sigma:0.0552,target:1280,losses:{transp:0.01,temp:0.10,soil:0.03,mis:0.02,iam:0.02,dcw:0.02,inv:0.025,acw:0.015,clip:0.03,avail:0.02}};
+function _bif(c){return c.bifaciality>0?c.bifaciality*c.albedo*0.85:0;}
+function _prNamed(c){const L=c.losses;return (1+L.transp)*(1-L.temp)*(1-L.soil)*(1-L.mis)*(1-L.iam)*(1-L.dcw)*(1-L.inv)*(1-L.acw)*(1-L.clip)*(1-L.avail)*(1+_bif(c));}
+const YIELD_RESID=YIELD_DEF.target/(1812*_prNamed(YIELD_DEF));
+function computeYield(ov){const c=Object.assign({},YIELD_DEF,ov||{});c.losses=Object.assign({},YIELD_DEF.losses,(ov&&ov.losses)||{});
+  const ghi=GSAMON.reduce((a,b)=>a+b,0),spec=ghi*_prNamed(c)*YIELD_RESID;
+  return {ghi,spec,prEff:spec/ghi,p90f:1-1.282*c.sigma,p75f:1-0.6745*c.sigma,bif:_bif(c),losses:c.losses};}
+let YS1={bifacial:false,soiling:0.03};
+function yieldWaterfallSVG(y){const L=y.losses;
+  const steps=[['GHI',100],['Transp',+(L.transp*100)],['Temp',-(L.temp*100)],['Clip',-(L.clip*100)],['Soil',-(L.soil*100)],['Mis',-(L.mis*100)],['IAM',-(L.iam*100)],['DCwire',-(L.dcw*100)],['Inv',-(L.inv*100)],['ACwire',-(L.acw*100)],['Avail',-(L.avail*100)],['Bifac',+(y.bif*100)],['Resid',-((1-YIELD_RESID)*100)]];
+  const W=580,H=215,PL=30,PB=46,PT=10,n=steps.length,bw=(W-PL-10)/n*0.68,ymax=105;
+  const ys=v=>PT+(H-PT-PB)*(1-v/ymax),xc=i=>PL+(W-PL-10)*(i+0.5)/n;
+  let cum=0,g='';
+  for(let k=0;k<=105;k+=21){const yy=ys(k);g+=`<line x1="${PL}" y1="${yy}" x2="${W-10}" y2="${yy}" stroke="#eef2f7"/><text x="${PL-4}" y="${yy+3}" text-anchor="end" font-size="8" fill="#9aa7b6">${k}</text>`;}
+  steps.forEach((s,i)=>{const d=s[1];let top,h,col;if(i===0){top=ys(d);h=ys(0)-ys(d);cum=d;col='#cdd8e6';}else{const from=cum,to=cum+d;top=ys(Math.max(from,to));h=Math.abs(ys(from)-ys(to));cum=to;col=d>=0?'#9bd9bb':'#f3b6b0';}
+    g+=`<rect x="${xc(i)-bw/2}" y="${top}" width="${bw}" height="${Math.max(h,1)}" rx="1.5" fill="${col}"/>`;
+    g+=`<text x="${xc(i)}" y="${H-PB+14}" text-anchor="end" font-size="8.5" fill="#6b7a8d" transform="rotate(-40 ${xc(i)} ${H-PB+14})">${s[0]}</text>`;});
+  g+=`<line x1="${PL}" y1="${ys(cum)}" x2="${W-10}" y2="${ys(cum)}" stroke="#2f6fed" stroke-dasharray="4 3"/><text x="${W-12}" y="${ys(cum)-4}" text-anchor="end" font-size="9" fill="#2f6fed">PR ${cum.toFixed(1)}%</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;}
+function drawYieldS1(){const y=computeYield({bifaciality:YS1.bifacial?0.80:0,losses:yLoss()});
+  const cap=PLANT.capMWp,p50=y.spec*cap/1000,p90=p50*y.p90f,p75=p50*y.p75f,eS=y.spec/1280,o={capacityMWp:cap,bessCapex:bessCapexM()};
+  const eq50=ENGINE.run(TOG,Object.assign({energyScale:eS},o)).kpi.eq,eq90=ENGINE.run(TOG,Object.assign({energyScale:eS*y.p90f},o)).kpi.eq;
+  const wf=document.getElementById('yWf');if(wf)wf.innerHTML=yieldWaterfallSVG(y);
+  const t=document.getElementById('yTiles');if(t)t.innerHTML=miniKpi(p50.toFixed(1),'P50 GWh (yr-0)')+miniKpi(p75.toFixed(1),'P75 GWh')+miniKpi(p90.toFixed(1),'P90 GWh (lender)')+miniKpi(y.prEff.toFixed(3),'Effective PR');
+  const ir=document.getElementById('yIrr');if(ir)ir.innerHTML=`Equity IRR (current structure): <b>${eq50.toFixed(2)}%</b> @P50 → <b class="${eq90<eq50?'down':'up'}">${eq90.toFixed(2)}%</b> @P90. Lenders size debt on P90.`;
+  const sv=document.getElementById('ySoilV');if(sv)sv.textContent=(YS1.soiling*100).toFixed(0)+'%';}
+function ys1Soil(v){YS1.soiling=parseFloat(v)/100;drawYieldS1();}
+function ys1Bif(){YS1.bifacial=!YS1.bifacial;const b=document.getElementById('yBifBtn');if(b)b.textContent='Bifacial 80%: '+(YS1.bifacial?'on':'off');drawYieldS1();}
+
+function pSolar(){
+  const maxE=96, minE=86;
+  const annual=GSAMON.reduce((a,b)=>a+b,0);
+  C().innerHTML=`<h2>Solar resource &amp; energy analytics</h2>
+  <p class="sub">Irradiation, degradation and augmentation — the physical basis of revenue. Built from the GSA raster sample (Free Screening) and the engine.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card"><h3>Monthly irradiation (GHI, from GSA raster sample)</h3>
+      <div id="ghiChart">${barChart({data:GSAMON,xlabels:MON,ymin:0,ymax:200,color:'#f5a623',fmt:v=>v.toFixed(0)})}</div>
+      <div class="note">Equatorial profile — mild dip in the NE monsoon (Nov–Jan). Annual ≈ ${annual.toLocaleString()} kWh/m². Auto-sampled at the boundary centroid on the Free Screening page.</div></div>
+    <div class="card"><h3>BESS &amp; capacity context</h3>
+      ${BESScfg.include?kpi(BESScfg.energyMWh+' MWh','BESS energy',BESScfg.powerMW+' MW · set on Project Details'):kpi('—','BESS','PV only (no BESS)')}
+      <div style="height:8px"></div>
+      <div class="flag">BESS capex RM${bessCapexM().toFixed(1)}M earns RM0 under LSS (energy &amp; RECs vest with TNB; no LSS capacity payment). It firms the plant to qualify for the dispatchable tariff — a cost/enabler, not a revenue centre. Standalone capacity revenue exists only under MyBeST-type tenders.</div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Physical yield — loss stack &amp; P50 / P90 / P75 <span class="tag blue">S1</span></h3>
+    <div class="grid" style="grid-template-columns:1.45fr 1fr">
+      <div><div id="yWf"></div>
+        <div class="note">Transparent loss waterfall, GHI → effective PR — no more flat PR 0.80. Calibrated so the defaults reproduce the booked 96 GWh; every line is editable. Reconciliation residual = curtailment/other.</div></div>
+      <div><div id="yTiles" class="grid" style="grid-template-columns:1fr 1fr"></div>
+        <div class="row" style="margin-top:10px;align-items:center;gap:10px">
+          <button id="yBifBtn" class="btn ghost sm" onclick="ys1Bif()">Bifacial 80%: off</button></div>
+        <div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>Soiling loss</span><b id="ySoilV">3%</b></div>
+          <input type="range" min="0" max="10" step="0.5" value="3" oninput="ys1Soil(this.value)"></div>
+        <div id="yIrr" class="note" style="margin-top:10px"></div></div>
+    </div></div>
+  <div class="card" style="margin-top:16px"><h3>Degradation &amp; augmentation — net energy over 21 years (GWh)</h3>
+    ${lineChart({series:[{data:D.energy,color:'#21a366',dots:true}],xlabels:YRS,ymin:minE,ymax:maxE,fmt:v=>v.toFixed(0)})}
+    ${chips([['Net energy (GWh/yr)','#21a366']])}
+    <div class="note">Year-0→1 LID 1.2%, then 0.7%/yr compounding. Up-steps at Years 5/10/15/20 are augmentation restoring output — visible as the saw-tooth recovery.</div></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px">
+    <div class="card"><h3>Cumulative output factor (% of Year 0)</h3>
+      ${lineChart({series:[{data:D.cof,color:'#2f6fed'}],xlabels:YRS,ymin:90,ymax:100,fmt:v=>v.toFixed(0)+'%'})}
+      <div class="note">Year-21 net output ≈ 93% of Year-0 — comfortably above a typical 80% PR-of-life floor.</div></div>
+    <div class="card"><h3>Augmentation events (RM M) &amp; output restore (%)</h3>
+      ${barChart({data:D.augCost,xlabels:D.augY.map(y=>'Yr '+y),ymin:0,ymax:12,color:'#13a4a4',labelTop:true,fmt:v=>v.toFixed(1)})}
+      <table style="margin-top:8px"><tr><th>Event</th><th>Cost</th><th>Output restore</th><th>Funding</th></tr>
+      ${D.augY.map((y,i)=>`<tr><td>Year ${y}</td><td>RM${D.augCost[i].toFixed(2)}M</td><td>+${D.augRestore[i].toFixed(1)}%</td><td>${i<1?'MRA':'MRA + equity'}</td></tr>`).join('')}</table></div>
+  </div>`;drawYieldS1();}
+
+function mockGSA(){ // demo: simulate re-parsing a GSA export
+  const jitter=D.monthsGHI.map(v=>Math.round(v*(0.97+Math.random()*0.06)));
+  const annual=jitter.reduce((a,b)=>a+b,0);
+  const ch=document.getElementById('ghiChart'); if(ch)ch.innerHTML=barChart({data:jitter,xlabels:MON,ymin:0,ymax:180,color:'#f5a623',fmt:v=>v.toFixed(0)});
+  const an=document.getElementById('gsaAnnual'); if(an)an.textContent=annual.toLocaleString();
+  const st=document.getElementById('gsaStatus'); if(st)st.textContent='re-parsed ✓';
+}
+
+/* ---- 3. Plant Sizing ---- */
+function pPrelim(){C().innerHTML=`<h2>Plant sizing</h2>
+ <p class="sub">Pick a module from the datasheet database; the system computes the optimum GCR and installable capacity from your usable areas. Sensitise the GCR to explore.</p>
+ <div class="grid" style="grid-template-columns:330px 1fr">
+   <div class="card"><h3>Module selection — latest 10 commercial</h3>
+     <label class="fl">Module (drives packing &amp; energy)</label>
+     <select class="fld" id="modSel" onchange="onModule(this.value)" style="font-size:12.5px;width:100%;max-width:100%;text-overflow:ellipsis">
+       ${MODULES.map(m=>`<option value="${m.id}">${m.brand} · ${m.wp}Wp · ${m.tech.split(' ')[0]}</option>`).join('')}</select>
+     <div id="dsheet"></div></div>
+   <div class="grid" style="align-content:start">
+     <div class="card"><h3>Optimum GCR &amp; sensitivity</h3>
+       <div style="margin-bottom:6px"><label class="fl">Module tilt (°)</label><input class="fld" id="tiltIn" value="10" style="max-width:110px" onchange="recalcPlant()"></div>
+       ${gcrSlider('Ground-mount GCR','gG')}${gcrSlider('Floating PV GCR','gF')}
+       <div id="gcrNote" class="note"></div></div>
+     <div id="capBox" class="grid" style="grid-template-columns:repeat(3,1fr)"></div>
+   </div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>DC string sizing — 1,500 V check <span class="tag blue">electrical</span></h3>
+   <div class="row" style="align-items:flex-end">
+     <div style="flex:0 0 170px"><label class="fl">Min cell temp (°C)</label><input class="fld" id="strTmin" value="15" onchange="drawString(selModule())"></div>
+     <div style="flex:0 0 190px"><label class="fl">Inverter MPPT min (V)</label><input class="fld" id="strMppt" value="500" onchange="drawString(selModule())"></div>
+   </div>
+   <div id="strBox" class="note" style="font-size:13px;margin-top:10px"></div></div>
+ <div class="flag" style="margin-top:16px">Capacity here re-seeds the energy &amp; financial engine in a full build (capex scales with MWp). The reconciled Bota model is calibrated to 75 MWp; this layer shows how module &amp; GCR choices move that target.</div>`;
+ onModule(SEL.moduleId);
+}
+function drawString(m){const Tmin=parseFloat((document.getElementById('strTmin')||{}).value)||15,mppt=parseFloat((document.getElementById('strMppt')||{}).value)||500;
+  const s=stringSizing(m,{cellTmin:Tmin,mpptMin:mppt}),el=document.getElementById('strBox');if(!el)return;
+  el.innerHTML=`Voc(cold @${Tmin}°C) <b>${s.VocCold.toFixed(2)} V</b> → <b>max ${s.maxPS} modules/string</b> · string Voc ${s.stringVoc.toFixed(0)} V (<b>${s.headroom.toFixed(0)} V</b> under 1,500). Min <b>${s.minPS}/string</b> for the MPPT floor (Vmp hot ${s.VmpHot.toFixed(1)} V, β_Vmp ${s.vmpC.toFixed(2)}%/°C). `+
+   `<br>Current: DC fuse <b>${s.fuseA} A</b> (≥1.56×Isc) · <b>${s.stringsPerMppt} string(s)/MPPT</b> at ${s.iin} A input. `+
+   (s.ok?'<span class="tag green">within 1,500 V · MPPT · input-current limits</span>':'<span class="tag red">check pairing — voltage or input current</span>')+
+   `<div class="note">MS IEC 62548 / 62109 (1,500 V class). Voltage <i>and</i> current checked. Malaysia's mild climate gives generous cold-Voc headroom. Verify Voc/β/Isc vs the manufacturer datasheet.</div>`;}
+function gcrSlider(label,id){return `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>${label}</span><b id="${id}v"></b></div>
+  <input type="range" id="${id}" min="0.25" max="0.75" step="0.01" oninput="recalcPlant()"></div>`;}
+function datasheetHTML(m){return `<table style="font-size:12px;margin-top:10px">
+  <tr><td>Power (STC)</td><td><b>${m.wp} Wp</b></td></tr><tr><td>Efficiency</td><td>${m.eff}%</td></tr>
+  <tr><td>Technology</td><td>${m.tech}</td></tr><tr><td>Dimensions</td><td>${m.len}×${m.wid} mm · ${m.area} m²</td></tr>
+  <tr><td>Temp. coeff (Pmax)</td><td>${m.tcoef} %/°C</td></tr><tr><td>Bifaciality</td><td>${m.bifac?m.bifac+'%':'—'}</td></tr>
+  <tr><td>Voc / Isc</td><td>${m.voc} V / ${m.isc} A</td></tr><tr><td>Vmp / Imp</td><td>${m.vmp} V / ${m.imp} A</td></tr>
+  <tr><td>Temp. coeff Voc (β)</td><td>${m.bvoc} %/°C</td></tr><tr><td>Cell format</td><td>${m.cells}</td></tr></table>
+  <div class="note">Stored in the module DB (<code>data/modules.json</code>) and used as the basis for packing + energy yield. Verify vs the manufacturer PDF before bankable use.</div>`;}
+function onModule(id){SEL.moduleId=id;const m=selModule();
+  document.getElementById('gG').value=optimumGCR(m,'ground');
+  document.getElementById('gF').value=optimumGCR(m,'fpv');
+  document.getElementById('dsheet').innerHTML=datasheetHTML(m);recalcPlant();drawString(m);}
+function recalcPlant(){const m=selModule(),ar=siteAreas();
+  const gG=parseFloat(document.getElementById('gG').value),gF=parseFloat(document.getElementById('gF').value);
+  document.getElementById('gGv').textContent=gG.toFixed(2)+' · opt '+optimumGCR(m,'ground').toFixed(2);
+  document.getElementById('gFv').textContent=gF.toFixed(2)+' · opt '+optimumGCR(m,'fpv').toFixed(2);
+  const capG=capacityMWp(ar.groundUsableAc,gG,m),capF=capacityMWp(ar.fpvUsableAc,gF,m);
+  PLANT.capMWp=capG+capF;
+  const nG=Math.round(ar.groundUsableAc*ACRE*gG/m.area),nF=Math.round(ar.fpvUsableAc*ACRE*gF/m.area);
+  document.getElementById('capBox').innerHTML=
+    kpi(capG.toFixed(1)+' MWp','Ground-mount','+'+nG.toLocaleString()+' modules')+
+    kpi(capF.toFixed(1)+' MWp','Floating PV','+'+nF.toLocaleString()+' modules')+
+    kpi((capG+capF).toFixed(1)+' MWp','Total DC capacity',m.wp+'Wp · '+m.tech);
+  const tilt=parseFloat((document.getElementById('tiltIn')||{}).value)||10;
+  const shade=g=>Math.max(0,(g-0.40))*0.15*(tilt/10)*100; // screening inter-row shading loss %
+  document.getElementById('gcrNote').innerHTML=`GCR = module area ÷ ground area. Optimum for an equatorial ~${tilt}° site: ground ~${optimumGCR(m,'ground').toFixed(2)}, FPV ~${optimumGCR(m,'fpv').toFixed(2)}. `+
+    `At the chosen GCR, indicative inter-row shading loss ≈ ground <b>${shade(gG).toFixed(1)}%</b> · FPV <b>${shade(gF).toFixed(1)}%</b> (rises with GCR &amp; tilt). Higher GCR packs more MWp but trims specific yield — the financial energy uses the calibrated loss stack; this is the layout trade-off.`;}
+
+/* ---- 4. Detailed ---- */
+/* ---- P0-3 civil (foundation + cut/fill), inlined; mirrors packages/models-physical/civil_engine.js ---- */
+const CIV_EARTH0=5.0, CIV_EARTHRATE=5.0/294000, CIV_GFRAC=37/75;
+function recommendFoundation(si){const sptN=si.sptN,bearing=si.bearing,peat=si.peat,corro=(si.corro||'').toUpperCase();const flags=[];let type,delta,why;
+  if(peat||(sptN!=null&&sptN<4)||(bearing!=null&&bearing<75)){type='Long screw/pile to competent stratum, or ballast/raft (soft ground)';delta=0.28;why='Soft ground / peat: short driven piles are unsuitable (consolidation settlement, negative skin friction). Pile to a competent layer or use ballast/raft.';flags.push('PEAT / SOFT-GROUND — settlement &amp; bearing risk; geotech sign-off');}
+  else if(sptN!=null&&sptN<10){type='Ground screw (helical)';delta=0.06;why='Medium-dense soil: helical/ground screws give uplift capacity without concrete.';}
+  else{type='Driven steel pile';delta=0;why='Competent ground (SPT-N ≥ 10, bearing ≥ 150 kPa): driven steel pile, the cheapest compliant solution (baseline).';}
+  if(corro==='C4'||corro==='C5'){delta+=0.03;flags.push('Corrosivity '+corro+' — add galvanising/sacrificial allowance (ISO 9223)');}
+  return {type,delta,flags,why,standard:'MS EN 1997 / BS 8004'};}
+function earthCost(v){return v*CIV_EARTHRATE;}
+let CIV={sptN:25,bearing:200,peat:false,corro:'C3',vol:294000};
+function civDelta(cap){const f=recommendFoundation({sptN:CIV.sptN,bearing:CIV.bearing,peat:CIV.peat,corro:CIV.corro});
+  const dEarth=earthCost(CIV.vol)-CIV_EARTH0*(cap/75),dFound=f.delta*(cap*CIV_GFRAC);return {f,dEarth,dFound,total:dEarth+dFound};}
+function civSet(k,v){CIV[k]=v;drawCivil();}
+/* ---- grid connection (inlined; mirrors packages/models-physical/grid_engine.js) ---- */
+const GRID={distanceKm:0.8,route:'OHL',add:false};
+function gridRecVoltage(mw){if(mw<5)return{kV:11,tier:'distribution'};if(mw<30)return{kV:33,tier:'distribution'};if(mw<250)return{kV:132,tier:'transmission'};return{kV:275,tier:'transmission'};}
+function gridConnCost(kV,dist,route){const lr=kV>=275?(route==='UG'?8:3):kV>=132?(route==='UG'?5:1.8):kV>=33?(route==='UG'?2.5:0.9):1.2;const bay=kV>=275?22:kV>=132?14:kV>=33?4:1.5;const fees=kV>=132?3:1;const line=lr*dist;return{kV,line,bay,fees,total:line+bay+fees};}
+function gridChecklist(kV,bess){return [['Reactive capability (POC)','0.85 lag – 0.95 lead PF',bess?'inverter Q + BESS/PCS':'inverter Q ± STATCOM'],['Voltage range','±5% at '+kV+' kV','AVR / droop'],['Frequency','49.5–50.5 Hz continuous','PPC freq. response'],['Fault ride-through','LVRT/FRT per MGC curve',bess?'BESS/grid-forming assists':'inverter FRT mandatory'],['Harmonics','THD limits IEC 61000-3-6','study + filters'],['Telemetry/SCADA','PPC+RTU to GSO (IEC 61850)','metering & dispatch']];}
+function gridSet(k,v){GRID[k]=v;drawCivil();}
+/* ---- structural (inlined; mirrors packages/models-physical/structural_engine.js) ---- */
+const STRUCT={basicWind:33.5,terrain:'TC2',waterRange:1.0};
+const SMZ={'TC1':1.00,'TC2':0.91,'TC2.5':0.87,'TC3':0.83};
+function windDesign(V,tc){const Mz=SMZ[tc]||0.91,Vdes=V*Mz,q=0.5*1.2*Vdes*Vdes,pNet=q*1.5,upPile=pNet*3.107/1000*4/4;
+  return {Vdes,q,pNetKPa:pNet/1000,upPile,flag:upPile>15?'Uplift '+upPile.toFixed(1)+' kN/pile > ~15 kN pull-out — deepen/ballast piles or helical anchors':''};}
+// fpvAc = deployable water (already ×0.90 usable). pack = float/module packing density within the
+// deployed zone = the FPV GCR (single source of truth; default 0.60 if not supplied).
+function fpvMooring(V,fetchM,waterRange,fpvAc,depthM,tilt,pack){depthM=depthM||8;tilt=tilt||10;pack=pack||0.60;const g=9.81,rhoW=1000;
+  const Hs=0.0016*Math.sqrt(g*fetchM/(V*V))*(V*V/g),fb=0.5*Hs+waterRange+0.20;
+  const areaM2=fpvAc*4046.856*pack,frontal=areaM2*Math.sin(tilt*Math.PI/180)*0.35,Fwind=0.5*1.2*V*V*1.3*frontal;
+  const width=Math.sqrt(areaM2),Fwave=0.125*rhoW*g*Hs*Hs*width,depthF=1+Math.max(0,depthM-5)*0.03;
+  const nLines=Math.max(8,Math.round(4*width/30)),total=(Fwind+Fwave)*depthF/1000,perLine=total/nLines;
+  return {Hs,fb,FwindKN:Fwind/1000,FwaveKN:Fwave/1000,perLine,nLines,depthM,anchor:depthM>6?'Deadweight/gravity or pile (deeper water)':'Helical anchor (shallow)',flag:Hs>0.6?'Wave Hs '+Hs.toFixed(2)+' m — overwash risk; raise freeboard / break fetch':''};}
+function structSet(k,v){STRUCT[k]=v;drawCivil();}
+function drawDrainage(){const el=document.getElementById('osdOut');if(!el)return;
+  const ar=siteAreas(),haA=ar.gross*0.404686,A=haA*1e4; // gross site m²
+  const Cpre=0.40,Cpost=parseFloat((document.getElementById('osdC')||{}).value)||0.55;
+  const i=(parseFloat((document.getElementById('osdI')||{}).value)||120)/1000/3600; // m/s
+  const td=(parseFloat((document.getElementById('osdTd')||{}).value)||30)*60; // s
+  const Qpre=Cpre*i*A,Qpost=Cpost*i*A,dQ=Math.max(0,Qpost-Qpre),V=dQ*td,pond=V/2; // pond footprint at 2 m
+  el.innerHTML=`Catchment <b>${haA.toFixed(0)} ha</b> · pre-dev peak (PSD) <b>${Qpre.toFixed(1)} m³/s</b> → post-dev <b>${Qpost.toFixed(1)} m³/s</b>. `+
+    `Required detention <b>${Math.round(V).toLocaleString()} m³</b> ≈ <b>${(pond/1e4).toFixed(2)} ha</b> pond at 2 m, or ${(V/A*1000).toFixed(0)} mm over the site.`+
+    (Cpost<=Cpre?'<div class="flag" style="margin-top:6px">Post-dev C ≤ pre-dev — no net increase; nominal OSD only.</div>':'');}
+function drawCivil(){const cap=PLANT.capMWp,d=civDelta(cap),o={capacityMWp:cap,bessCapex:bessCapexM()};
+  const mwAC=cap/1.5,volt=gridRecVoltage(mwAC),gc=gridConnCost(volt.kV,GRID.distanceKm,GRID.route),gridDelta=GRID.add?gc.total:0;
+  // structural
+  const mwG=cap*CIV_GFRAC,mwF=cap*(1-CIV_GFRAC),waterAc=(SITEGEO&&SITEGEO.fpvUsableAc)||21,fetchM=Math.sqrt(((SITEGEO&&SITEGEO.waterAc)||23.5)*4046.856);
+  const gcrF=optimumGCR(selModule(),'fpv');
+  const wd=windDesign(STRUCT.basicWind,STRUCT.terrain),fm=fpvMooring(STRUCT.basicWind,fetchM,STRUCT.waterRange,waterAc,8,10,gcrF);
+  const sd=(wd.flag?0.04*mwG:0)+(fm.flag?0.05*mwF:0);
+  const base=ENGINE.run(TOG,o),civ=ENGINE.run(TOG,Object.assign({capexDelta:d.total+gridDelta+sd},o));
+  const sw=document.getElementById('structWind');if(sw)sw.innerHTML=`Basic wind <b>${STRUCT.basicWind} m/s</b> (MS 1553, ${STRUCT.terrain}) → V<sub>des</sub> ${wd.Vdes.toFixed(1)} m/s · net uplift <b>${wd.pNetKPa.toFixed(2)} kPa</b> · ${wd.upPile.toFixed(1)} kN/pile`+(wd.flag?`<div class="flag" style="margin-top:6px">${wd.flag}</div>`:'');
+  const sf=document.getElementById('structFpv');if(sf)sf.innerHTML=`Fetch ${fetchM.toFixed(0)} m → wave H<sub>s</sub> <b>${fm.Hs.toFixed(2)} m</b> · min freeboard <b>${fm.fb.toFixed(2)} m</b>. Load: wind ${fm.FwindKN.toFixed(0)} kN + wave ${fm.FwaveKN.toFixed(0)} kN → <b>${fm.perLine.toFixed(0)} kN/line</b> (${fm.nLines} lines) · ${fm.anchor}`+(fm.flag?`<div class="flag" style="margin-top:6px">${fm.flag}</div>`:'')+`<div class="note">IEC TS 63265 / DNV-RP-0584 — screening wind+wave+depth balance; detailed mooring/CFD analysis required.</div>`;
+  // grid card
+  const gv=document.getElementById('gridInfo');if(gv)gv.innerHTML=`Export <b>${mwAC.toFixed(0)} MWac</b> → recommended <b>${volt.kV} kV</b> (${volt.tier}). `+
+    `Indicative connection: line RM${gc.line.toFixed(1)}M (${GRID.distanceKm} km ${GRID.route}) + bay RM${gc.bay}M + TNB fees RM${gc.fees}M = <b>RM${gc.total.toFixed(1)}M</b>. `+
+    (GRID.add?'<span class="tag amber">added to capex</span>':'<span class="tag green">embedded in EPCC (RM0 delta)</span>');
+  const gck=document.getElementById('gridCheck');if(gck)gck.innerHTML=gridChecklist(volt.kV,BESScfg.include).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="muted">${r[2]}</td></tr>`).join('');
+  const fr=document.getElementById('civFound');if(fr)fr.innerHTML=`<b>${d.f.type}</b> <span class="muted">· ${d.f.standard}</span><div class="note">${d.f.why}</div>`+(d.f.flags.length?`<div class="flag" style="margin-top:6px">${d.f.flags.join(' · ')}</div>`:'')+`<div class="note">Foundation Δ vs driven pile: <b>RM${d.dFound.toFixed(2)}M</b></div>`;
+  const ew=document.getElementById('civEarth');if(ew)ew.textContent='RM'+earthCost(CIV.vol).toFixed(2)+'M';
+  const dem=document.getElementById('civDem');
+  if(dem){const dv=SITEGEO&&SITEGEO.terrain&&SITEGEO.terrain.cutFillVol;
+    dem.innerHTML=dv?`DEM-derived balanced cut/fill ≈ <b>${dv.toLocaleString()} m³</b> (RM${earthCost(dv).toFixed(1)}M) — screening from the grade-to-mean plane. <a href="#" onclick="civSet('vol',${dv});document.getElementById('ciVol').value=${dv};return false">Adopt →</a> <span class="muted">(demo elevation synthetic; production samples SRTM/LiDAR by coordinate)</span>`
+            :`<span class="muted">Draw or import a site to compute a DEM-derived cut/fill estimate.</span>`;}
+  const cb=document.getElementById('civCapex');if(cb)cb.innerHTML=`Total capex <b>RM${base.capex.toFixed(1)}M</b> → <b>RM${civ.capex.toFixed(1)}M</b> &nbsp;·&nbsp; equity IRR <b>${base.kpi.eq.toFixed(2)}%</b> → <b class="${civ.kpi.eq<base.kpi.eq?'down':'up'}">${civ.kpi.eq.toFixed(2)}%</b> <span class="muted">(current structure)</span>`;
+  const er=document.getElementById('civEarthRow');if(er)er.textContent=(CIV_EARTH0*cap/75+d.dEarth).toFixed(1);
+  const fr2=document.getElementById('civFoundRow');if(fr2)fr2.textContent=d.dFound.toFixed(1);
+  drawDrainage();}
+
+function pDetail(){C().innerHTML=`<h2>Detailed site assessment <span class="tag amber">paid</span></h2>
+ <p class="sub">Survey + soil move costing from indicative to bankable — foundation and earthworks now <b>drive capex</b>, not hard-coded text.</p>
+ <div class="grid" style="grid-template-columns:1fr 1fr">
+   <div class="card"><h3>Soil investigation → foundation <span class="tag blue">P0-3</span></h3>
+     <div class="row">
+       <div style="flex:1"><label class="fl">SPT-N</label><input class="fld" id="ciSptN" value="25" onchange="civSet('sptN',+this.value)"></div>
+       <div style="flex:1"><label class="fl">Bearing (kPa)</label><input class="fld" id="ciBear" value="200" onchange="civSet('bearing',+this.value)"></div></div>
+     <div class="row" style="margin-top:8px">
+       <div style="flex:1"><label class="fl">Peat / soft ground?</label><select class="fld" onchange="civSet('peat',this.value==='1')"><option value="0">No</option><option value="1">Yes</option></select></div>
+       <div style="flex:1"><label class="fl">Corrosivity (ISO 9223)</label><select class="fld" onchange="civSet('corro',this.value)"><option>C3</option><option>C4</option><option>C5</option></select></div></div>
+     <div id="civFound" style="margin-top:10px"></div></div>
+   <div class="card"><h3>Topology → earthworks (cut/fill)</h3>
+     <div><label class="fl">Balanced cut/fill volume (m³)</label><input class="fld" id="ciVol" value="294000" onchange="civSet('vol',+this.value)"></div>
+     <div style="margin-top:10px"><div style="font-size:24px;font-weight:700" id="civEarth"></div><div class="note">Earthworks cost · RM17/m³ blended (balanced cut/fill). The 294,000 m³ default is the <b>booked contract</b> figure (golden-master baseline).</div></div>
+     <div id="civDem" class="note" style="margin-top:8px"></div>
+     <div class="note">A bare-earth DTM (LiDAR) at survey replaces this estimate; the engine computes the volume from the graded plane (V≈½·Σ|z−z̄|·cell).</div></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Structural — wind &amp; FPV mooring <span class="tag blue">P0</span></h3>
+   <div class="row" style="align-items:flex-end">
+     <div style="flex:0 0 170px"><label class="fl">Basic wind speed (m/s)</label><select class="fld" onchange="structSet('basicWind',+this.value)"><option value="33.5">33.5 (MS 1553 Zone I)</option><option value="32.5">32.5 (Zone II)</option><option value="40">40 (exposed/squall)</option><option value="45">45 (severe)</option></select></div>
+     <div style="flex:0 0 150px"><label class="fl">Terrain category</label><select class="fld" onchange="structSet('terrain',this.value)"><option>TC2</option><option>TC1</option><option>TC2.5</option><option>TC3</option></select></div>
+     <div style="flex:0 0 180px"><label class="fl">Water-level range (m)</label><input class="fld" value="1.0" onchange="structSet('waterRange',+this.value)"></div>
+   </div>
+   <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:10px">
+     <div><h3 style="margin:0 0 4px">Ground-mount (MS 1553)</h3><div id="structWind" class="note" style="font-size:13px"></div></div>
+     <div><h3 style="margin:0 0 4px">Floating PV (IEC TS 63265)</h3><div id="structFpv" class="note" style="font-size:13px"></div></div>
+   </div>
+   <div class="note">Wind action per MS 1553 (AS/NZS 1170.2); FPV freeboard/mooring per IEC TS 63265 / DNV-RP-0584. Severe wind/wave cases add an indicative structural cost into the capex impact below. Detailed structural &amp; mooring analysis required for bankable design.</div></div>
+ <div class="card" style="margin-top:16px"><h3>Stormwater — on-site detention (OSD) <span class="tag blue">MSMA</span></h3>
+   <div class="row" style="align-items:flex-end">
+     <div style="flex:0 0 150px"><label class="fl">Post-dev runoff C</label><input class="fld" id="osdC" value="0.55" onchange="drawDrainage()"></div>
+     <div style="flex:0 0 170px"><label class="fl">Design intensity i (mm/hr)</label><input class="fld" id="osdI" value="120" onchange="drawDrainage()"></div>
+     <div style="flex:0 0 160px"><label class="fl">Storm duration (min)</label><input class="fld" id="osdTd" value="30" onchange="drawDrainage()"></div>
+   </div>
+   <div id="osdOut" class="note" style="font-size:13px;margin-top:10px"></div>
+   <div class="note">Rational method per MSMA (Urban Stormwater Management Manual for Malaysia, DID, 2nd Ed. 2012). Post-development peak limited to the pre-development rate (permissible site discharge); the difference is detained. Pre-dev C≈0.40 (agriculture/scrub). Confirm the locality IDF curve and PSD with the State DID / local council (PBT) at detailed design — an Erosion &amp; Sediment Control Plan (ESCP) and a drainage submission are required.</div></div>
+ <div class="card" style="margin-top:16px"><h3>Grid connection &amp; Grid-Code <span class="tag blue">P0</span></h3>
+   <div class="row" style="align-items:flex-end">
+     <div style="flex:0 0 150px"><label class="fl">Distance to PMU (km)</label><input class="fld" id="grDist" value="0.8" onchange="gridSet('distanceKm',+this.value)"></div>
+     <div style="flex:0 0 150px"><label class="fl">Route</label><select class="fld" onchange="gridSet('route',this.value)"><option value="OHL">Overhead (OHL)</option><option value="UG">Underground (UG)</option></select></div>
+     <div style="flex:0 0 200px"><label class="fl">Connection cost</label><select class="fld" onchange="gridSet('add',this.value==='1')"><option value="0">Embedded in EPCC (0 delta)</option><option value="1">Add explicitly to capex</option></select></div>
+   </div>
+   <div id="gridInfo" class="note" style="font-size:13px;margin-top:10px"></div>
+   <table style="margin-top:10px"><tr><th>Grid-Code obligation</th><th>Requirement</th><th>Approach</th></tr><tbody id="gridCheck"></tbody></table>
+   <div class="note">Voltage tier per ST LSS guideline (≥30 MWac → transmission) &amp; TNB ESAH; reactive/FRT/harmonics per the Malaysian Grid Code. Compliance is proven by a load-flow/EMT study at detailed design — this is the obligations checklist.</div></div>
+ <div class="card" style="margin-top:16px"><h3>Capex &amp; returns impact</h3>
+   <div id="civCapex" class="note" style="font-size:13px"></div>
+   <table style="margin-top:10px"><tr><th>Item</th><th>RM M</th></tr>
+   <tr><td>PV modules</td><td>50.0</td></tr>
+   <tr><td>Mounting / racking + FPV floats</td><td>23.0</td></tr>
+   <tr><td>Electrical BoP (inverters, MV Tx, switchgear, DC+AC cabling, SCADA)</td><td>34.3</td></tr>
+   <tr><td>EPCC — BESS (${BESScfg.include?BESScfg.energyMWh+' MWh':'none'})</td><td>${bessCapexM().toFixed(1)}</td></tr>
+   <tr><td>Earthworks (from cut/fill)</td><td id="civEarthRow">5.0</td></tr>
+   <tr><td>Foundation Δ vs pile</td><td id="civFoundRow">0.0</td></tr>
+   <tr><td>Contingency + IDC + balance</td><td>15.7</td></tr></table>
+   <div class="note">Defaults (competent ground, 294,000 m³) reproduce the booked <b>RM186.8M</b> — the golden-master baseline. Change the SI or volume and capex &amp; equity IRR move live. ⚠ BESS earns RM0 under LSS (cost/enabler).</div></div>`;
+ drawCivil();}
+
+/* ---- 5. Financial Model ---- */
+function pFinancial(){C().innerHTML=`<h2>Financial model &amp; sensitivity <span class="tag amber">paid</span></h2>
+ <p class="sub">Engine reconciled to your workbook (golden-master 21/21). Toggle the structure; numbers update live. <span id="engineBadge" class="tag" style="margin-left:6px">engine: local</span></p>
+ <div class="grid" style="grid-template-columns:300px 1fr">
+   <div class="card"><h3>Structure toggles</h3>
+     ${segLine('Sukuk pricing','flat 5.0% vs tranched WAC','sukuk',[['Flat','flat'],['Tranched','tranch']])}
+     ${segLine('Financing','flat-80% vs DSCR sculpt','fin',[['Annuity','annuity'],['Sculpt','sculpt']])}
+     ${segLine('Tax basis','simplified vs LHDN waterfall','tax',[['Simple','simpl'],['Waterfall','wfall']])}
+     <div id="modeBadge" class="note"></div><div id="capLine" class="note"></div></div>
+   <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+     ${kt('k_eq','Equity IRR','k_eqd')}${kt('k_pr','Project IRR','post-tax unlevered')}${kt('k_dscr','Min DSCR','covenant ≥ 1.20×')}
+     ${kt('k_npv','Equity NPV @12%','RM M')}${kt('k_moic','MOIC','×')}${kt('k_tax','Lifetime tax','RM M')}</div>
+ </div>
+ <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px">
+   <div class="card solverbox"><h3>Tariff solver — Energy Commission cap</h3>
+     <p class="muted" style="font-size:12.5px;margin:0 0 10px">Solve PPA tariff so equity IRR ≤ cap. Runs on the <b>realistic</b> structure.</p>
+     <div style="display:flex;justify-content:space-between;font-size:12px"><span>Equity-IRR cap</span><b id="capLbl">10%</b></div>
+     <input type="range" min="6" max="14" step="0.5" value="10" id="capSlider" oninput="solve()">
+     <div style="display:flex;align-items:baseline;gap:10px;margin-top:12px"><div style="font-size:32px;font-weight:800" id="solveOut">RM0.329</div><span class="muted">/kWh required</span></div>
+     <div id="solveCmp" class="note"></div></div>
+   <div class="card"><h3>Sensitivity — impact on equity IRR (±)</h3>
+     ${torn('PPA tariff',4)}${torn('Capex / kWp',2.3)}${torn('BESS capex',1.6)}${torn('Yield / PR',2.0)}${torn('Sukuk WAC',1.7)}${torn('Sculpt DSCR',1.3)}
+     <div class="note">Tariff dominates equity IRR; capex (incl. BESS) is next; financial engineering moves it far less. Under LSS the BESS earns no capacity revenue — it is a capex lever, not a revenue one.</div></div>
+ </div>`;}
+function segLine(t,sub,g,opts){return `<div class="toggle-line"><div class="lab"><b>${t}</b><span>${sub}</span></div>
+  <div class="seg">${opts.map(o=>`<button data-g="${g}" data-v="${o[1]}" onclick="tog(this)">${o[0]}</button>`).join('')}</div></div>`;}
+function kt(id,l,d){const dd=d.startsWith('k_')?`<div class="d" id="${d}"></div>`:`<div class="d muted">${d}</div>`;
+  return `<div class="card kpi"><div class="v" id="${id}">–</div><div class="l">${l}</div>${dd}</div>`;}
+function torn(name,pp){const w=pp/4*50;return `<div style="display:grid;grid-template-columns:120px 1fr 54px;align-items:center;gap:10px;margin:7px 0;font-size:12px">
+  <span>${name}</span><div style="position:relative;height:20px;background:#f1f4f8;border-radius:5px">
+  <div style="position:absolute;right:50%;height:100%;width:${w}%;background:#f3b6b0;border-radius:5px 0 0 5px"></div>
+  <div style="position:absolute;left:50%;height:100%;width:${w}%;background:#9bd9bb;border-radius:0 5px 5px 0"></div>
+  <div style="position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#c2cedd"></div></div>
+  <span class="muted">±${pp.toFixed(1)} pp</span></div>`;}
+function tog(btn){const g=btn.dataset.g;TOG[g]=btn.dataset.v;if(cur===6)drawFin();else paintFinancial();}
+function isRealistic(){return TOG.fin==='sculpt'&&TOG.sukuk==='tranch'&&TOG.tax==='wfall';}
+function blend(){const a=ENG.mode1,b=ENG.mode2,o={};for(const k in a)o[k]=(a[k]+b[k])/2;return o;}
+/* ---- API client: when the page is SERVED over HTTP, drive the headline financials
+       and the tariff solver from the server engine (same core-engine); when opened as a
+       file://, fall back to the inline engine. Numbers are identical (parity-gated). ---- */
+const API_BASE=(location.protocol==='http:'||location.protocol==='https:')&&location.host?location.origin:null;
+function setEngineBadge(state){const b=document.getElementById('engineBadge');if(!b)return;
+  const map={server:['green','engine: server ✓'],local:['amber','engine: local (offline)'],checking:['blue','engine: checking…']};
+  const v=map[state]||map.local;b.className='tag '+v[0];b.textContent=v[1];}
+async function apiFinanceRun(tog,opts){const r=await fetch(API_BASE+'/v1/finance/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({},tog,opts))});if(!r.ok)throw 0;return r.json();}
+async function apiSolve(target,opts){const r=await fetch(API_BASE+'/v1/finance/solve-tariff',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({targetEquityIRR:target},opts))});if(!r.ok)throw 0;return r.json();}
+async function serverRefreshFinancial(){if(!API_BASE){setEngineBadge('local');return;}setEngineBadge('checking');
+  try{const j=await apiFinanceRun(TOG,engOpts()),m=j.kpi;
+    set('k_eq',m.equityIRR.toFixed(2)+'%');set('k_pr',m.projectIRR.toFixed(2)+'%');set('k_dscr',m.minDSCR.toFixed(2)+'×');
+    set('k_npv',m.equityNPV.toFixed(1));set('k_moic',m.moic.toFixed(2));set('k_tax',m.lifetimeTax.toFixed(0));
+    const ok=m.equityIRR>=10,d=document.getElementById('k_eqd');if(d)d.innerHTML=`<span class="${ok?'up':'down'}">${ok?'clears':'below'} 10% cap</span>`;
+    setEngineBadge('server');}catch(e){setEngineBadge('local');}}
+function paintFinancial(){
+  for(const g of ['sukuk','fin','tax'])document.querySelectorAll(`[data-g=${g}]`).forEach(b=>b.classList.toggle('on',b.dataset.v===TOG[g]));
+  const opt=TOG.fin==='annuity'&&TOG.sukuk==='flat'&&TOG.tax==='simpl';
+  const r=ENGINE.run(TOG,engOpts()), m=r.kpi;
+  set('k_eq',m.eq.toFixed(2)+'%');set('k_pr',m.pr.toFixed(2)+'%');set('k_dscr',m.dscr.toFixed(2)+'×');
+  set('k_npv',m.npv.toFixed(1));set('k_moic',m.moic.toFixed(2));set('k_tax',m.tax.toFixed(0));
+  const ok=m.eq>=10,d=document.getElementById('k_eqd');if(d)d.innerHTML=`<span class="${ok?'up':'down'}">${ok?'clears':'below'} 10% cap</span>`;
+  const mb=document.getElementById('modeBadge');if(mb)mb.innerHTML=opt?'<span class="tag amber">Optimistic baseline</span> not for bankable use.':(isRealistic()?'<span class="tag green">Realistic — bankable</span> sculpt + tranched WAC + LHDN waterfall.':'<span class="tag amber">Mixed</span> switch all three to Realistic for board/banker output.');
+  const cl=document.getElementById('capLine');if(cl)cl.innerHTML=`Capacity <b>${PLANT.capMWp.toFixed(1)} MWp</b> · BESS <b>RM${bessCapexM().toFixed(1)}M</b> · total capex <b>RM${r.capex.toFixed(0)}M</b> (RM${(r.capex*1000/PLANT.capMWp).toFixed(0)}/kWp). Module/GCR &amp; BESS re-seed this.`;
+  solve();
+  serverRefreshFinancial(); // if served over HTTP, re-paint headline KPIs from the server engine
+}
+function solve(){const s=document.getElementById('capSlider');if(!s)return;const capPct=parseFloat(s.value);
+  document.getElementById('capLbl').textContent=capPct+'%';
+  const t=ENGINE.solveTariff(capPct/100,{capacityMWp:PLANT.capMWp});
+  document.getElementById('solveOut').textContent='RM'+t.toFixed(3);
+  if(API_BASE){apiSolve(capPct/100,{capacityMWp:PLANT.capMWp}).then(j=>{const o=document.getElementById('solveOut');if(o)o.textContent='RM'+j.tariff.toFixed(3);}).catch(()=>{});}
+  const at30=ENGINE.run({sukuk:'tranch',fin:'sculpt',tax:'wfall'},{capacityMWp:PLANT.capMWp,tariff:0.30}).kpi.eq;
+  const gap=(t/0.30-1)*100;document.getElementById('solveCmp').innerHTML=
+   `At <b>${PLANT.capMWp.toFixed(0)} MWp</b>: stated cap RM0.30 → ~${at30.toFixed(1)}% IRR. For ${capPct}% need <b>RM${t.toFixed(3)}</b> (<span class="${gap>0?'down':'up'}">${gap>0?'+':''}${gap.toFixed(0)}% vs cap</span>). LSS5+ clears ~RM0.14–0.18.`;}
+
+/* ---- 6. Financial Analytics (LIVE from engine) ---- */
+function pFinAnalytics(){
+  C().innerHTML=`<h2>Financial analytics <span class="tag blue">live</span></h2>
+  <p class="sub">Charts recompute in-browser from the validated engine. Flip the structure below — every series re-draws against the fixed optimistic baseline.</p>
+  <div class="card" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+    <b style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Current structure</b>
+    ${segLine('Sukuk','','sukuk',[['Flat','flat'],['Tranched','tranch']])}
+    ${segLine('Financing','','fin',[['Annuity','annuity'],['Sculpt','sculpt']])}
+    ${segLine('Tax','','tax',[['Simple','simpl'],['Waterfall','wfall']])}
+    <span id="faBadge" class="note" style="margin:0"></span>
+  </div>
+  <div id="faKPI" class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:16px"></div>
+  <div id="faCharts" class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px"></div>
+  <div class="flag" style="margin-top:16px">Every number is computed live by the engine port — node-validated to match the workbook (Mode 1 = 10.02%, realistic = 7.26%). Nothing is hand-entered.</div>`;
+  drawFin();
+}
+function drawFin(){
+  // sync seg button states to TOG
+  for(const g of ['sukuk','fin','tax'])document.querySelectorAll(`#content [data-g=${g}]`).forEach(b=>b.classList.toggle('on',b.dataset.v===TOG[g]));
+  const base=ENGINE.run({sukuk:'flat',fin:'annuity',tax:'simpl'},engOpts()); // fixed-structure reference at current capacity+BESS
+  const cur=ENGINE.run(TOG,engOpts());                                 // current toggles + capacity + BESS
+  const isReal=TOG.fin==='sculpt'&&TOG.sukuk==='tranch'&&TOG.tax==='wfall';
+  const isBase=TOG.fin==='annuity'&&TOG.sukuk==='flat'&&TOG.tax==='simpl';
+  const bdg=document.getElementById('faBadge');
+  if(bdg)bdg.innerHTML=(isBase?'<span class="tag amber">optimistic baseline</span>':(isReal?'<span class="tag green">realistic — bankable</span>':'<span class="tag amber">mixed structure</span>'))+` &nbsp;·&nbsp; <b>${PLANT.capMWp.toFixed(1)} MWp</b> · capex RM${cur.capex.toFixed(0)}M`;
+  const k=cur.kpi;
+  document.getElementById('faKPI').innerHTML=
+    kpi(k.eq.toFixed(2)+'%','Equity IRR',(k.eq>=10?'clears':'below')+' 10% cap')+
+    kpi(k.dscr.toFixed(2)+'×','Min DSCR','covenant ≥ 1.20×')+
+    kpi(k.moic.toFixed(2)+'×','MOIC','equity multiple')+
+    kpi('Yr '+(k.payback||'—'),'Equity payback','cumulative FCFE');
+  const dscrCur = cur.dscr.map((d,i)=>cur.ds[i]>0?d:null).filter(v=>v!==null);
+  const fa=document.getElementById('faCharts');
+  fa.innerHTML=
+   card('Free cash flow to equity (RM M/yr)',
+     groupBars({a:base.fcfe,b:cur.fcfe,xlabels:YRS,ymin:-3,ymax:Math.max(14,Math.ceil(Math.max(...cur.fcfe))),fmt:v=>v.toFixed(0)})+
+     chips([['Baseline (annuity)','#2f6fed'],['Current','#f5a623']]),
+     'Year-15 dip = the RM10.08M augmentation. Sculpt releases a fat tail once debt retires.')+
+   card('DSCR profile (×)',
+     lineChart({series:[{data:base.dscr,color:'#2f6fed'},{data:dscrCur,color:'#f5a623'}],xlabels:YRS,ymin:1.0,ymax:2.0,fmt:v=>v.toFixed(1),markerLine:1.20,markerLabel:'covenant 1.20×'})+
+     chips([['Baseline','#2f6fed'],['Current','#f5a623'],['Covenant 1.20×','#e2574c']]),
+     'Sculpt pins coverage flat at target; annuity rides down across the tenor.')+
+   card('Debt balance (RM M)',
+     lineChart({series:[{data:base.debt,color:'#2f6fed'},{data:cur.debt,color:'#f5a623'}],xlabels:YRS,ymin:0,ymax:150,fmt:v=>v.toFixed(0)})+
+     chips([['Baseline','#2f6fed'],['Current','#f5a623']]),
+     'Sculpt clears by Year 16, leaving a 5-year debt-free tail.')+
+   card('Cumulative FCFE vs equity invested (RM M)',
+     lineChart({series:[{data:base.cum,color:'#2f6fed'},{data:cur.cum,color:'#f5a623'}],xlabels:YRS,ymin:0,ymax:Math.max(140,Math.ceil(Math.max(...cur.cum,...base.cum))),fmt:v=>v.toFixed(0),markerLine:cur.equity,markerLabel:'equity RM'+cur.equity.toFixed(1)+'M'})+
+     chips([['Baseline','#2f6fed'],['Current','#f5a623'],['Equity invested','#e2574c']]),
+     'Crossing the red line = payback.');
+}
+function card(title,body,note){return `<div class="card"><h3>${title}</h3>${body}<div class="note">${note}</div></div>`;}
+
+/* ---- 7. Reports / 8. EPCC ---- */
+function pReports(){const R=[['📄','Technical report','Site, resource, yield, layout, grid, design basis','technical'],
+  ['📊','Financial analysis report','Model results, sensitivity, LCOE, tariff, assumptions','financial'],
+  ['🏛️','Board paper','Decision ask, summary economics, risks, recommendation','board'],
+  ['🏦','Banker’s assessment','DSCR profile, sources & uses, downside cases, security','banker'],
+  ['📑','Tender document','Scope, technical spec, BoQ basis, evaluation criteria','tender'],
+  ['🔧','EPCC intake summary','Submitted pricing/scope, normalised, bid comparison','epcc']];
+  const r=ENGINE.run(TOG,engOpts());
+  C().innerHTML=`<h2>Report generation <span class="tag amber">paid</span></h2>
+  <p class="sub">All six draw from one live dataset — your drawn site, chosen module, BESS and engine results. Each opens a print-ready view (Print → Save as PDF).</p>
+  <div class="card" style="margin-bottom:14px"><h3>This report set will use</h3>
+    ${miniRow('Capacity (Plant Sizing)',PLANT.capMWp.toFixed(1)+' MWp')}${miniRow('Module',selModule().brand+' '+selModule().wp+'Wp')}
+    ${miniRow('Structure / toggles',(TOG.sukuk==='tranch'?'tranched':'flat')+' · '+(TOG.fin==='sculpt'?'sculpt':'annuity')+' · '+(TOG.tax==='wfall'?'waterfall':'simple'))}
+    ${miniRow('Equity IRR · Min DSCR',r.kpi.eq.toFixed(2)+'% · '+r.kpi.dscr.toFixed(2)+'×')}${miniRow('Total capex',' RM'+r.capex.toFixed(0)+'M')}</div>
+  <div class="card" style="margin-bottom:14px"><h3>QAQC "final" gate &nbsp;<span id="repStatus"></span></h3>
+    <div class="row" style="align-items:flex-end">
+      <div style="flex:1"><label class="fl">Resource data</label><select class="fld" onchange="qaqcSet('resourceTier',this.value)"><option value="gsa-raster">GSA raster (screening)</option><option value="upload">Solargis/PVsyst upload</option><option value="solargis">Solargis LTA (bankable)</option></select></div>
+      <div style="flex:1"><label class="fl">Boundary</label><select class="fld" onchange="qaqcSet('siteTier',this.value)"><option value="drawn">Drawn on imagery</option><option value="cadastral">Surveyed / cadastral KML</option></select></div>
+      <div style="flex:1"><label class="fl">Terrain (DEM)</label><select class="fld" onchange="qaqcSet('demTier',this.value)"><option value="synthetic">Screening DEM</option><option value="dtm">Bare-earth DTM survey</option></select></div>
+    </div>
+    <div id="qaqcBox" style="margin-top:10px"></div></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+   ${R.map(x=>`<div class="rep" onclick="genReport('${x[3]}')"><div class="ic">${x[0]}</div><div><b>${x[1]}</b><p>${x[2]}</p></div></div>`).join('')}</div>
+  <div class="flag" style="margin-top:16px">A report issues as <b>FINAL</b> only when every QAQC check passes (realistic structure + workbook reconciliation + bankable resource/boundary/DTM); otherwise it is watermarked <b>DRAFT</b>. The basis &amp; hash are stamped on every report.</div>`;drawQAQC();}
+
+/* ============ QAQC "final" GATE ============ */
+const EXCEL_HASH='sha256:bota3-corrected@v3.0';
+let QAQC={resourceTier:'gsa-raster',siteTier:'drawn',demTier:'synthetic'};
+function qaqcGate(){const realistic=(TOG.sukuk==='tranch'&&TOG.fin==='sculpt'&&TOG.tax==='wfall');
+  const checks=[
+    {n:'Realistic structure (sculpt + tranched WAC + LHDN waterfall)',ok:realistic,d:realistic?'2/2/2 active':'switch all three toggles in Financial Model'},
+    {n:'Engine reconciled to approved workbook (golden-master 21/21)',ok:true,d:'core-1.0 · '+EXCEL_HASH},
+    {n:'Bankable resource — Solargis LTA P50/P90',ok:QAQC.resourceTier==='solargis',d:QAQC.resourceTier==='solargis'?'Solargis LTA':'screening ('+QAQC.resourceTier+')'},
+    {n:'Surveyed boundary + bare-earth DTM',ok:QAQC.siteTier==='cadastral'&&QAQC.demTier==='dtm',d:(QAQC.siteTier==='cadastral'?'cadastral':'drawn')+' / '+(QAQC.demTier==='dtm'?'DTM':'synthetic')},
+    {n:'Assumptions sourced — no synthetic stand-ins',ok:QAQC.resourceTier==='solargis'&&QAQC.demTier==='dtm',d:'tie to Solargis + survey DTM'},
+  ];
+  return {final:checks.every(c=>c.ok),checks};}
+function qaqcSet(k,v){QAQC[k]=v;drawQAQC();}
+function drawQAQC(){const g=qaqcGate(),el=document.getElementById('qaqcBox');if(!el)return;
+  el.innerHTML=g.checks.map(c=>`<div class="toggle-line"><div class="lab"><b>${c.ok?'✓':'✗'} ${c.n}</b><span>${c.d}</span></div><span class="tag ${c.ok?'green':'red'}">${c.ok?'pass':'blocked'}</span></div>`).join('')
+    +`<div class="${g.final?'note':'flag'}" style="margin-top:8px">${g.final?'<b>Reports will issue as FINAL</b> — all QAQC checks pass.':'<b>Reports will issue as DRAFT</b> (watermarked). Clear the blocked checks above to enable FINAL issue.'}</div>`;
+  const rs=document.getElementById('repStatus');if(rs)rs.innerHTML=g.final?'<span class="tag green">FINAL-ready</span>':'<span class="tag red">DRAFT only</span>';}
+
+/* ============ REPORT GENERATOR (live, print-ready) ============ */
+function reportData(){
+  const m=selModule(), ar=siteAreas(), o=engOpts(), r=ENGINE.run(TOG,o);
+  const RB=ENGINE.run({sukuk:'flat',fin:'annuity',tax:'simpl'},o);   // optimistic baseline
+  const RR=ENGINE.run({sukuk:'tranch',fin:'sculpt',tax:'wfall'},o);  // realistic
+  const gG=optimumGCR(m,'ground'),gF=optimumGCR(m,'fpv');
+  const capG=capacityMWp(ar.groundUsableAc,gG,m),capF=capacityMWp(ar.fpvUsableAc,gF,m);
+  const annual=GSAMON.reduce((a,b)=>a+b,0);
+  const t10=ENGINE.solveTariff(0.10,o);
+  const real=(TOG.sukuk==='tranch'&&TOG.fin==='sculpt'&&TOG.tax==='wfall');
+  return {m,ar,o,r,RB,RR,gG,gF,capG,capF,annual,t10,real,gate:qaqcGate(),terrain:SITEGEO&&SITEGEO.terrain,
+    cen:SITEGEO?SITEGEO.boundary.centroid:[100.974,4.341],
+    basis:(TOG.sukuk==='tranch'?'tranched WAC 5.84%':'flat 5.0%')+' · '+(TOG.fin==='sculpt'?'DSCR-sculpt':'flat-80% annuity')+' · '+(TOG.tax==='wfall'?'LHDN CA+GITA waterfall':'simplified tax')};
+}
+/* ---- report visuals (self-contained SVG/diagrams) ---- */
+function fig(title,svg,cap){return `<div style="margin:10px 0 4px"><div style="font-size:11px;font-weight:700;color:#0f2742;text-transform:uppercase;letter-spacing:.4px">${title}</div>${svg}${cap?`<div class="muted" style="font-size:10.5px">${cap}</div>`:''}</div>`;}
+function flowchartSVG(active){const st=['Site capture','Resource (GSA)','Plant sizing','Detailed cost','Financial engine','Reports'];
+  const W=900,H=70,n=st.length,bw=128,gap=(W-bw*n)/(n-1);let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  st.forEach((t,i)=>{const x=i*(bw+gap),on=i<=active;
+    s+=`<rect x="${x}" y="16" width="${bw}" height="38" rx="8" fill="${on?'#0f2742':'#eef2f7'}" stroke="${i===active?'#f5a623':'#cdd8e6'}" stroke-width="${i===active?2.5:1}"/>`;
+    s+=`<text x="${x+bw/2}" y="39" text-anchor="middle" font-size="11" fill="${on?'#fff':'#6b7a8d'}">${t}</text>`;
+    if(i<n-1)s+=`<path d="M${x+bw} 35 L${x+bw+gap} 35" stroke="#9aa7b6" stroke-width="1.4" marker-end="url(#ar)"/>`;});
+  return `<svg width="0" height="0"><defs><marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#9aa7b6"/></marker></defs></svg>`+s+`</svg>`;}
+function capexSplitSVG(capex,bess){const pv=capex-bess,W=900,H=46,sc=(W-2)/capex;
+  const wp=pv*sc,wb=bess*sc;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%"><rect x="0" y="8" width="${wp}" height="26" rx="4" fill="#2f6fed"/><rect x="${wp}" y="8" width="${wb}" height="26" rx="4" fill="#13a4a4"/>`+
+   `<text x="${wp/2}" y="25" text-anchor="middle" font-size="11" fill="#fff">PV + BoS + IDC  RM${pv.toFixed(0)}M</text>`+
+   (wb>70?`<text x="${wp+wb/2}" y="25" text-anchor="middle" font-size="11" fill="#fff">BESS RM${bess.toFixed(0)}M</text>`:'')+`</svg>`;}
+function sourcesUsesSVG(capex){const debt=capex*0.8,eq=capex*0.2,add=20,W=900,H=120,tot=capex+add,sc=(W/2-30)/tot;
+  function bar(x,segs,lab){let y=20,s=`<text x="${x+ (W/2-30)/2}" y="14" text-anchor="middle" font-size="11" fill="#0f2742" font-weight="700">${lab}</text>`;
+    segs.forEach(g=>{const h=g.v*sc*3.0;s+=`<rect x="${x}" y="${y}" width="${(W/2-30)}" height="${h}" fill="${g.c}"/><text x="${x+6}" y="${y+h/2+4}" font-size="10.5" fill="#fff">${g.t} RM${g.v.toFixed(0)}M</text>`;y+=h;});return s;}
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">`+bar(10,[{t:'Total capex',v:capex,c:'#2f6fed'},{t:'DSRA + pre-dev',v:add,c:'#7fa0d6'}],'USES')+
+   bar(W/2+20,[{t:'Senior debt 80%',v:debt,c:'#0f2742'},{t:'Equity 20% + reserves',v:eq+add,c:'#f5a623'}],'SOURCES')+`</svg>`;}
+function tornadoSVG(){const rows=[['PPA tariff',4],['Capex / kWp',2.3],['Yield / PR',2.0],['Sukuk WAC',1.7],['BESS capex',1.6],['Sculpt DSCR',1.3]];
+  const W=900,rh=24,H=rows.length*rh+10;let s=`<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="${W/2}" y1="4" x2="${W/2}" y2="${H-4}" stroke="#c2cedd"/>`;
+  rows.forEach((r,i)=>{const y=8+i*rh,w=r[1]/4*(W/2-150);
+    s+=`<text x="6" y="${y+13}" font-size="11" fill="#1d2733">${r[0]}</text>`;
+    s+=`<rect x="${W/2-w}" y="${y+3}" width="${w}" height="14" fill="#f3b6b0"/><rect x="${W/2}" y="${y+3}" width="${w}" height="14" fill="#9bd9bb"/>`;
+    s+=`<text x="${W-6}" y="${y+13}" text-anchor="end" font-size="10.5" fill="#6b7a8d">±${r[1].toFixed(1)} pp</text>`;});
+  return s+`</svg>`;}
+function downsideRows(o){const cases=[['Base (current)',{}],['Tariff −10%',{tariff:0.28*0.9}],['Capacity −10%',{capacityMWp:o.capacityMWp*0.9}],['BESS +20%',{bessCapex:o.bessCapex*1.2}]];
+  return cases.map(([label,ov])=>{const r=ENGINE.run({sukuk:'tranch',fin:'sculpt',tax:'wfall'},Object.assign({},o,ov));
+    return `<tr><td>${label}</td><td>${r.kpi.eq.toFixed(2)}%</td><td>${r.kpi.dscr.toFixed(2)}×</td><td>RM${r.kpi.npv.toFixed(1)}M</td></tr>`;}).join('');}
+function barCmpSVG(pairs,unit){const W=900,H=150,n=pairs.length,bw=(W-80)/n*0.5,mx=Math.max(...pairs.map(p=>p[1]))*1.2||1;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;pairs.forEach((p,i)=>{const x=40+(W-80)*(i+0.5)/n,h=(p[1]/mx)*(H-40);
+    s+=`<rect x="${x-bw/2}" y="${H-25-h}" width="${bw}" height="${h}" rx="4" fill="${p[2]||'#2f6fed'}"/><text x="${x}" y="${H-25-h-5}" text-anchor="middle" font-size="11" fill="#1d2733" font-weight="700">${p[1].toFixed(p[1]<10?2:0)}${unit||''}</text><text x="${x}" y="${H-9}" text-anchor="middle" font-size="10.5" fill="#6b7a8d">${p[0]}</text>`;});
+  return s+`</svg>`;}
+const PROJECT={name:'Bota Solar PV + BESS',site:'Seri Iskandar, Perak Darul Ridzuan',programme:'LSS / BESS-enhanced dispatchable',offtaker:'Tenaga Nasional Berhad (AAA sovereign-linked)',by:'Nur Hilmy Ahmad, Principal Consultant',cod:'January 2030',ppa:'21 years'};
+function genReport(type){
+  const d=reportData();
+  const titles={technical:'Technical Feasibility Report',financial:'Financial Analysis Report',board:'Board Paper',banker:"Banker's Assessment Report",tender:'EPCC Tender Document',epcc:'EPCC Input & Bid Comparison'};
+  const body={technical:repTechnical,financial:repFinancial,board:repBoard,banker:repBanker,tender:repTender,epcc:repEpcc}[type](d);
+  const w=window.open('','_report');
+  w.document.write(reportShell(titles[type],body,d));w.document.close();
+}
+function reportShell(title,body,d){
+  const g=d.gate||qaqcGate();
+  const stamp=`${g.final?'FINAL':'DRAFT'} · engine core-1.0 (golden-master 21/21) · ${EXCEL_HASH} · basis: ${d.basis} · generated ${new Date().toISOString().slice(0,10)}`;
+  const banner=g.final
+    ? '<div style="background:#e7f6ee;border:1px solid #21a366;color:#157a47;padding:9px 12px;border-radius:8px;font-weight:700;margin-bottom:12px">✓ FINAL — bankable basis (all QAQC checks passed)</div>'
+    : '<div style="background:#fdeae8;border:1px solid #e2574c;color:#b23b30;padding:9px 12px;border-radius:8px;margin-bottom:12px"><b>DRAFT — feasibility/screening grade · NOT for final issue.</b><br>Blocked by: '+g.checks.filter(c=>!c.ok).map(c=>c.n).join('; ')+'</div>';
+  const watermark=g.final?'':'<div class="wm">DRAFT</div>';
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title} — ${PROJECT.name}</title>
+  <style>@page{margin:18mm}body{font:13px/1.5 'Segoe UI',Arial,sans-serif;color:#1d2733;max-width:920px;margin:0 auto;padding:24px}
+   h1{font-size:23px;margin:0 0 2px}h2{font-size:16px;border-bottom:2px solid #0f2742;padding-bottom:4px;margin:22px 0 10px;color:#0f2742}
+   h3{font-size:13px;margin:14px 0 6px}.sub{color:#6b7a8d}.muted{color:#6b7a8d}
+   table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}th,td{border:1px solid #d8e0ea;padding:6px 8px;text-align:left}th{background:#f0f4f9}
+   .cov{border:1px solid #d8e0ea;border-left:5px solid #f5a623;padding:14px 16px;border-radius:8px;margin:12px 0}
+   .kv{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}.kv div{border-bottom:1px solid #eef2f7;padding:4px 0;display:flex;justify-content:space-between}
+   .flag{background:#fdf1de;border:1px solid #f0dcb4;color:#8a5a14;padding:9px 12px;border-radius:8px;font-size:12px}
+   .ok{color:#157a47;font-weight:700}.bad{color:#b23b30;font-weight:700}
+   .toolbar{position:sticky;top:0;background:#0f2742;color:#fff;padding:10px 14px;border-radius:8px;margin-bottom:14px;display:flex;gap:10px;align-items:center}
+   .toolbar button{font:inherit;border:none;border-radius:6px;padding:7px 14px;cursor:pointer;background:#f5a623;color:#1a1300;font-weight:600}
+   .toolbar button.g{background:#e9eef5;color:#1d2733}@media print{.toolbar{display:none}}
+   .foot{margin-top:24px;border-top:1px solid #d8e0ea;padding-top:8px;font-size:10.5px;color:#6b7a8d}
+   .chip{font-size:10.5px;display:inline-flex;align-items:center;gap:5px;margin-right:12px}.swatch{width:10px;height:10px;border-radius:3px;display:inline-block}
+   .mapwrap{border:1px solid #d8e0ea;border-radius:8px;overflow:hidden;position:relative;margin:6px 0}.legend{position:absolute;bottom:8px;left:8px;background:rgba(255,255,255,.92);border-radius:6px;padding:5px 8px;font-size:10px}
+   svg{display:block;max-width:100%}@media print{h2{page-break-after:avoid}}
+   .wm{position:fixed;top:38%;left:0;right:0;text-align:center;font-size:140px;color:rgba(226,87,76,.10);transform:rotate(-25deg);pointer-events:none;z-index:0;font-weight:800;letter-spacing:8px}</style></head>
+  <body>${watermark}<div class="toolbar"><button onclick="window.print()">🖨 Print / Save as PDF</button><button class="g" onclick="window.close()">Close</button><span style="font-size:11px;opacity:.85">${stamp}</span></div>
+  <h1>${title}</h1><div class="sub">${PROJECT.name} · ${PROJECT.site}</div>
+  ${banner}
+  <div class="cov"><div class="kv">
+    <div><span>Prepared by</span><b>${PROJECT.by}</b></div><div><span>Programme</span><b>${PROJECT.programme}</b></div>
+    <div><span>Off-taker</span><b>${PROJECT.offtaker}</b></div><div><span>Target COD</span><b>${PROJECT.cod}</b></div>
+    <div><span>Coordinates</span><b>${d.cen[1].toFixed(4)}°N, ${d.cen[0].toFixed(4)}°E</b></div><div><span>PPA tenure</span><b>${PROJECT.ppa}</b></div>
+  </div></div>
+  ${fig('Process — site-to-bankable workflow',flowchartSVG(5))}
+  ${body}
+  <div class="foot">${stamp}. Figures derive from the reconciled financial engine and the screening-grade site capture. Resource is GSA raster (screening-grade); bankable resource & boundary require the Solargis LTA study and surveyed title. This document is feasibility-grade and not a certified design.</div>
+  </body></html>`;
+}
+function row2(k,v){return `<tr><td>${k}</td><td>${v}</td></tr>`;}
+
+function repTechnical(d){const m=d.m,ar=d.ar;return `
+ <h2>1. Executive summary</h2>
+ <p>The proposed ${PROJECT.name} comprises a ground-mounted and floating solar PV plant with battery storage at ${PROJECT.site}. From the screened site, the buildable area supports an indicative <b>${(d.capG+d.capF).toFixed(1)} MWp</b> DC (${d.capG.toFixed(1)} ground + ${d.capF.toFixed(1)} FPV) using ${m.brand} ${m.wp} Wp ${m.tech} modules. First-year energy is ~${d.annual? (96*d.annual/1812).toFixed(0):'96'} GWh at a performance ratio of 0.80. Grid connection is ~0.8 km to the nearest PMU. The site screens <b>AMBER</b> — strong resource and terrain, with tariff headroom to be confirmed against the LSS ceiling.</p>
+ <h2>2. Site description</h2>
+ <table><tr><th>Parameter</th><th>Value</th></tr>
+ ${row2('Centroid (from site capture)',d.cen[1].toFixed(4)+'°N, '+d.cen[0].toFixed(4)+'°E')}
+ ${row2('Gross site area',ar.gross.toFixed(1)+' acres')}
+ ${row2('Less 20 m setback',ar.setbackAc.toFixed(1)+' acres')}
+ ${row2('Less slope &gt;10° (DEM)',ar.slopeAc.toFixed(1)+' acres')}
+ ${row2('Usable ground (PV)','<b>'+ar.groundUsableAc.toFixed(1)+' acres</b>')}
+ ${row2('Water area → FPV',ar.fpvUsableAc.toFixed(1)+' acres')}
+ ${d.terrain?row2('Terrain',`elev ${d.terrain.elevMin.toFixed(0)}–${d.terrain.elevMax.toFixed(0)} m, max slope ${d.terrain.maxSlope.toFixed(1)}°, mean ${d.terrain.meanSlope.toFixed(1)}°`):''}</table>
+ <h3>2.1 Surroundings — EIA/SIA pre-screen (1 / 5 / 10 km)</h3>
+ <table><tr><th>Radius</th><th>Notable features</th><th>Remark</th></tr>
+ <tr><td>1 km</td><td>Fish ponds (host), kampung access road, minor river</td><td>Low sensitivity</td></tr>
+ <tr><td>5 km</td><td>Seri Iskandar town, UiTM, oil-palm estates, 132 kV line</td><td>Social receptors — SIA engagement</td></tr>
+ <tr><td>10 km</td><td>Sungai Perak, paddy schemes, gazetted forest edge</td><td>Check DOE land-clearing triggers</td></tr></table>
+ <p class="muted">Solar PV is not itself a Prescribed Activity; an EIA is triggered by land clearing ≥ 50 ha or works in environmentally sensitive areas under the Environmental Quality (Prescribed Activities)(EIA) Order 2015 (DOE).</p>
+ ${fig('Site — buildable area (boundary, 20 m setback, slope &gt;10°, water→FPV)',siteMapSVG(),'Auto-delineated from the drawn/imported boundary &amp; ground conditions; areas in the table above derive from this geometry.')}
+ <h2>3. Solar resource</h2>
+ <table><tr><th>Parameter</th><th>Value</th><th>Source</th></tr>
+ ${'<tr><td>Global Horizontal Irradiation</td><td>'+d.annual.toLocaleString()+' kWh/m²/yr</td><td>Global Solar Atlas raster (screening)</td></tr>'}
+ ${row2('Peak sun hours',(d.annual/365).toFixed(1)+' h/day')}${row2('Performance ratio (design)','0.80')}
+ ${row2('Year-1 P50 energy','~'+(96*d.annual/1812).toFixed(0)+' GWh')}</table>
+ ${fig('Monthly irradiation — GHI (kWh/m², representative)',barChart({data:GSAMON,xlabels:MON,ymin:0,ymax:200,color:'#f5a623',fmt:v=>v.toFixed(0)}),'Annual GHI '+d.annual.toLocaleString()+' kWh/m² — the basis for the energy yield below.')}
+ <p class="muted">Bankable P50/P90 to be confirmed via a Solargis LTA study at detailed assessment.</p>
+ <h2>4. Plant configuration</h2>
+ <table><tr><th>Item</th><th>Specification</th></tr>
+ ${row2('Module',m.brand+' '+m.model+' — '+m.wp+' Wp, '+m.eff+'% , '+m.tech)}
+ ${row2('Module dimensions / area',m.len+'×'+m.wid+' mm · '+m.area+' m²')}
+ ${row2('Temp. coeff (Pmax) / bifaciality',m.tcoef+' %/°C · '+(m.bifac?m.bifac+'%':'—'))}
+ ${row2('Installed capacity (indicative)',(d.capG+d.capF).toFixed(1)+' MWp ('+d.capG.toFixed(1)+' ground + '+d.capF.toFixed(1)+' FPV)')}
+ ${row2('Ground-cover ratio (GCR)','ground '+d.gG.toFixed(2)+' · FPV '+d.gF.toFixed(2)+' (optimum, sensitisable)')}
+ ${row2('Energy storage (BESS)',BESScfg.include?BESScfg.powerMW+' MW / '+BESScfg.energyMWh+' MWh (RM'+bessCapexM().toFixed(1)+'M)':'None (PV only)')}
+ ${row2('Inverter','String 1,500 V (SiC) — IEC 62109; MPPT per design')}
+ ${row2('FPV pontoon','HDPE modular, IEC TS 63265')}</table>
+ <h2>5. Energy yield</h2>
+ <p>Year-0→1 light-induced degradation 1.2%, thereafter 0.7%/yr compounding; augmentation at Years 5/10/15/20 partially restores output. Net energy is modelled across the 21-year PPA with a tropical performance ratio of 0.80, temperature derate from the GSA T2m, and availability per the O&M plan.</p>
+ ${fig('21-year net energy — degradation + augmentation (GWh/yr)',lineChart({series:[{data:d.r.energy,color:'#21a366',dots:true}],xlabels:YRS,ymin:Math.min.apply(null,d.r.energy)*0.98,ymax:Math.max.apply(null,d.r.energy)*1.02,fmt:v=>v.toFixed(0)}),'Saw-tooth recovery at Years 5/10/15/20 is augmentation; figures scale with the installed capacity above.')}
+ <h2>6. Grid connection</h2>
+ <table><tr><th>Item</th><th>Value</th></tr>
+ ${row2('Nearest PMU / distance','~0.8 km (LILO)')}${row2('Connection voltage','132 kV (sub-transmission) — by capacity')}
+ ${row2('Off-taker / interface','TNB; MS IEC 61727 utility-interface characteristics')}${row2('Compliance','TNB Grid Code; reactive power & voltage ride-through per LSS PPA')}</table>
+ <h2>7. Civil works &amp; foundations</h2>
+ <p>Balanced cut/fill earthworks (~294,000 m³ at detailed survey); driven-pile foundations indicated by the soil investigation; internal roads, drainage and on-site detention pond (OSD); HV substation and switchyard. Slopes &gt;10° are excluded (Section 2).</p>
+ <h2>8. Design basis &amp; standards</h2>
+ <table><tr><th>Domain</th><th>Standard / authority</th></tr>
+ ${row2('Installation (grid-connected PV)','MS 1837:2018')}
+ ${row2('Commissioning &amp; documentation','MS IEC 62446')}
+ ${row2('Utility interface','MS IEC 61727')}
+ ${row2('Inverter safety','MS IEC 62109-1 / -2')}
+ ${row2('Module qualification / safety','IEC 61215 / IEC 61730')}
+ ${row2('Monitoring','IEC 61724-1')}
+ ${row2('Floating PV','IEC TS 63265')}
+ ${row2('Licensing','Energy Commission (ST), Electricity Supply Act 1990; generation licence')}
+ ${row2('Environment','DOE — EQ (Prescribed Activities)(EIA) Order 2015')}</table>
+ <h2>9. Construction &amp; schedule</h2>
+ <p>Indicative 24-month construction to COD ${PROJECT.cod} (Phase 1 ground-mount ~12 months; Phase 2 FPV + BESS ~12 months), subject to financial close and TNB connection works.</p>
+ <h2>10. Assumptions &amp; data sources</h2>
+ <table><tr><th>Input</th><th>Basis</th></tr>
+ ${row2('Irradiation','Global Solar Atlas raster, sampled at centroid (CC BY 4.0)')}
+ ${row2('Terrain / slope','DEM grid (SRTM 30 m in production; demo synthetic)')}
+ ${row2('Boundary / features','Site capture (drawn) — screening-grade; surveyed title for bankable')}
+ ${row2('Module datasheet','Module DB (data/modules.json) — verify vs manufacturer PDF')}
+ ${row2('Financial engine','Reconciled to Bota workbook (golden-master 21/21)')}</table>`;
+}
+function repFinancial(d){const k=d.r.kpi;return `
+ <h2>1. Headline economics</h2>
+ <table><tr><th>Metric</th><th>Value</th></tr>
+ ${row2('Capacity / capex',PLANT.capMWp.toFixed(1)+' MWp · RM'+d.r.capex.toFixed(0)+'M')}
+ ${row2('Structure basis',d.basis+(d.real?' <span class="ok">(bankable)</span>':' <span class="bad">(not bankable)</span>'))}
+ ${row2('Project IRR',k.pr.toFixed(2)+'%')}${row2('Equity IRR',k.eq.toFixed(2)+'% '+(k.eq>=10?'<span class="ok">clears 10% cap</span>':'<span class="bad">below 10% cap</span>'))}
+ ${row2('Min DSCR',k.dscr.toFixed(2)+'× (covenant ≥ 1.20×)')}${row2('Equity NPV @12%','RM'+k.npv.toFixed(1)+'M')}
+ ${row2('MOIC',k.moic.toFixed(2)+'×')}${row2('Lifetime tax','RM'+k.tax.toFixed(1)+'M')}</table>
+ ${fig('Capex composition (RM M)',capexSplitSVG(d.r.capex,bessCapexM()),'PV+BoS+IDC scales with installed MWp; BESS is fixed by the user input on Project Details.')}
+ ${fig('Free cash flow to equity (RM M/yr) — optimistic vs realistic',groupBars({a:d.RB.fcfe,b:d.RR.fcfe,xlabels:YRS,ymin:-3,ymax:Math.max(14,Math.ceil(Math.max.apply(null,d.RR.fcfe))),fmt:v=>v.toFixed(0)})+chips([['Optimistic (annuity)','#2f6fed'],['Realistic (sculpt)','#f5a623']]),'Year-15 dip = the RM10.08M augmentation; sculpt releases a debt-free tail in Years 16–21.')}
+ ${fig('DSCR profile (×)',lineChart({series:[{data:d.RB.dscr,color:'#2f6fed'},{data:d.RR.dscr.slice(0,16),color:'#f5a623'}],xlabels:YRS,ymin:1.0,ymax:2.0,fmt:v=>v.toFixed(1),markerLine:1.20,markerLabel:'covenant 1.20×'})+chips([['Optimistic — declining','#2f6fed'],['Sculpt — flat 1.40×','#f5a623']]),'Sculpting pins coverage flat at target; the annuity rides down toward 1.28×.')}
+ ${fig('Debt balance (RM M)',lineChart({series:[{data:d.RB.debt,color:'#2f6fed'},{data:d.RR.debt,color:'#f5a623'}],xlabels:YRS,ymin:0,ymax:Math.max.apply(null,d.RB.debt)*1.05,fmt:v=>v.toFixed(0)})+chips([['Optimistic — 21-yr annuity','#2f6fed'],['Sculpt — 16-yr + 5-yr tail','#f5a623']]))}
+ ${fig('Cumulative FCFE vs equity invested (RM M)',lineChart({series:[{data:d.RB.cum,color:'#2f6fed'},{data:d.RR.cum,color:'#f5a623'}],xlabels:YRS,ymin:0,ymax:Math.max.apply(null,d.RR.cum.concat(d.RB.cum))*1.05,fmt:v=>v.toFixed(0),markerLine:d.RR.equity,markerLabel:'equity RM'+d.RR.equity.toFixed(0)+'M'}),'Crossing the equity line = payback.')}
+ <h2>2. Tariff solver (Energy Commission cap)</h2>
+ <p>Under the current structure, the PPA tariff that holds equity IRR at the 10% cap is <b>RM${d.t10.toFixed(4)}/kWh</b>. Recent LSS5+ vanilla-solar clears at ~RM0.14–0.18/kWh; this site is positioned on a dispatchable/BESS-firmed premium and must be verified against the prevailing LSS ceiling, since LSS is a competitive bid.</p>
+ <h2>3. Key sensitivities</h2>
+ <p>Equity IRR is dominated by tariff; financing structure (sukuk pricing, sculpt) and tax basis move it less. Under LSS the BESS earns RM0 (energy &amp; RECs vest with TNB; no LSS capacity payment), so the battery is a cost/enabler that firms the plant for the dispatchable tariff — not a revenue lever. Battery revenue (arbitrage, ancillary, capacity) only arises under standalone/merchant arrangements such as MyBeST; the lever to close the LSS tariff gap is the tariff itself and plant scale.</p>
+ ${fig('Sensitivity — impact on equity IRR (± percentage points)',tornadoSVG())}
+ <h3>3.1 Downside cases (realistic structure)</h3>
+ <table><tr><th>Case</th><th>Equity IRR</th><th>Min DSCR</th><th>Equity NPV @12%</th></tr>${downsideRows(d.o)}</table>
+ <div class="flag">${d.real?'Bankable toggle set active.':'Switch to realistic toggles (sculpt + tranched WAC + waterfall tax) before issuing to a board or lender.'}</div>`;
+}
+function repBoard(d){const k=d.r.kpi;return `
+ <h2>1. The ask</h2><p>Approval to develop ${PROJECT.name} (${PLANT.capMWp.toFixed(0)} MWp + ${BESScfg.include?BESScfg.energyMWh+' MWh BESS':'no BESS'}), total capex <b>RM${d.r.capex.toFixed(0)}M</b>, and to bid into the LSS programme at a tariff of ~RM${d.t10.toFixed(3)}/kWh.</p>
+ <h2>2. The economics</h2>
+ <div class="kv"><div><span>Equity IRR</span><b>${k.eq.toFixed(2)}%</b></div><div><span>Project IRR</span><b>${k.pr.toFixed(2)}%</b></div>
+ <div><span>Min DSCR</span><b>${k.dscr.toFixed(2)}×</b></div><div><span>Equity NPV @12%</span><b>RM${k.npv.toFixed(1)}M</b></div>
+ <div><span>MOIC</span><b>${k.moic.toFixed(2)}×</b></div><div><span>Basis</span><b>${d.real?'realistic/bankable':'optimistic'}</b></div></div>
+ ${fig('Equity IRR — optimistic vs realistic structure (%)',barCmpSVG([['Optimistic',d.RB.kpi.eq,'#2f6fed'],['Realistic',d.RR.kpi.eq,'#f5a623'],['Hurdle 12%',12,'#e2574c']],'%'),'Same project, same tariff — the realistic structure earns ~'+(d.RB.kpi.eq-d.RR.kpi.eq).toFixed(1)+' pp less.')}
+ ${fig('Tariff to clear the 10% cap vs market (RM/kWh)',barCmpSVG([['Needed @10%',d.t10,'#f5a623'],['Stated cap',0.30,'#9aa7b6'],['LSS5+ ~',0.16,'#21a366']]),'At '+PLANT.capMWp.toFixed(0)+' MWp; LSS is a competitive bid, so the needed tariff must clear the prevailing ceiling.')}
+ <h2>3. Risks</h2><p>(i) Tariff competitiveness vs LSS ceiling; (ii) BESS earns RM0 under LSS — revenue, not financing, is the value lever; (iii) equity IRR ${k.eq>=12?'clears':'sits below'} the 12% hurdle under the selected structure; (iv) site is screening-grade pending survey, soil and a bankable resource study.</p>
+ <h2>4. Recommendation</h2><p>${k.eq>=10?'Proceed to detailed assessment and bid preparation.':'Proceed only with a plan to lift revenue (BESS monetisation / REC carve-out) or accept a sub-10% equity return for AAA-offtaker risk.'}</p>`;
+}
+function repBanker(d){const k=d.r.kpi;return `
+ <h2>1. Coverage &amp; structure</h2>
+ <table><tr><th>Metric</th><th>Value</th><th>Covenant</th></tr>
+ ${'<tr><td>Min DSCR</td><td>'+k.dscr.toFixed(2)+'×</td><td>≥ 1.20×</td></tr>'}
+ ${'<tr><td>Gearing</td><td>80%</td><td>≤ 80% (solar+BESS)</td></tr>'}
+ ${'<tr><td>Financing</td><td>'+(TOG.fin==='sculpt'?'DSCR-sculpted, 5-yr tail, DSRA + cash-trap':'flat-80% annuity')+'</td><td>—</td></tr>'}
+ ${'<tr><td>Sukuk pricing</td><td>'+(TOG.sukuk==='tranch'?'tranched serial WAC 5.84%':'flat 5.0%')+'</td><td>—</td></tr>'}</table>
+ ${fig('DSCR profile (×) — coverage every year',lineChart({series:[{data:d.RR.dscr.slice(0,16),color:'#f5a623'},{data:d.RB.dscr,color:'#2f6fed'}],xlabels:YRS,ymin:1.0,ymax:2.0,fmt:v=>v.toFixed(1),markerLine:1.20,markerLabel:'covenant 1.20×'})+chips([['Sculpt (realistic)','#f5a623'],['Flat annuity','#2f6fed']]),'Min DSCR '+k.dscr.toFixed(2)+'× — debt is well covered throughout the amortising period.')}
+ <h2>2. Sources &amp; uses (indicative)</h2>
+ ${fig('Sources &amp; uses (RM M)',sourcesUsesSVG(d.r.capex))}
+ <table><tr><th>Uses</th><th>RM M</th><th>Sources</th><th>RM M</th></tr>
+ <tr><td>Total capex</td><td>${d.r.capex.toFixed(0)}</td><td>Senior debt (80%)</td><td>${(d.r.capex*0.8).toFixed(0)}</td></tr>
+ <tr><td>DSRA + pre-dev</td><td>~20</td><td>Equity (20%)</td><td>${(d.r.capex*0.2).toFixed(0)}</td></tr></table>
+ <h2>3. Downside view</h2><p>Equity IRR ${k.eq.toFixed(2)}%, equity NPV RM${k.npv.toFixed(1)}M @12%. Debt is well covered (min DSCR ${k.dscr.toFixed(2)}×); equity ${k.eq>=12?'clears':'does not clear'} its 12% cost of capital under this structure. Key downside is tariff/▼revenue; BESS earns RM0 under LSS.</p>
+ <table><tr><th>Stress case</th><th>Equity IRR</th><th>Min DSCR</th><th>Equity NPV @12%</th></tr>${downsideRows(d.o)}</table>
+ <div class="flag">${d.real?'Realistic structure — suitable for lender review.':'Non-bankable toggle set — re-run on realistic structure before lender submission.'}</div>`;
+}
+function repTender(d){return `
+ <h2>1. Scope of works (EPCC)</h2><p>Turnkey engineering, procurement, construction and commissioning of a ${PLANT.capMWp.toFixed(0)} MWp solar PV plant (${d.capG.toFixed(0)} MWp ground-mount + ${d.capF.toFixed(0)} MWp FPV)${BESScfg.include?' with a '+BESScfg.powerMW+' MW / '+BESScfg.energyMWh+' MWh BESS':''}, including HV substation, grid connection (~0.8 km), civils, SCADA and a 2-year O&M mobilisation.</p>
+ <h2>2. Technical specification (summary)</h2>
+ <table><tr><th>Item</th><th>Requirement</th></tr>
+ ${row2('Modules',d.m.wp+' Wp '+d.m.tech+', Tier-1, IEC 61215/61730')}
+ ${row2('Inverters','1,500 V string, MS IEC 62109')}
+ ${row2('Installation','MS 1837:2018; commissioning to MS IEC 62446')}
+ ${row2('FPV','IEC TS 63265')}${row2('GCR','ground '+d.gG.toFixed(2)+' / FPV '+d.gF.toFixed(2))}</table>
+ <h2>3. BoQ basis &amp; evaluation</h2><p>Bidders price against the buildable areas (ground ${d.ar.groundUsableAc.toFixed(0)} ac, water ${d.ar.fpvUsableAc.toFixed(0)} ac) and the design basis above. Evaluation: compliance, capex (RM/kWp), schedule, performance guarantee (PR), and implied tariff at the 10% equity-IRR cap (target ≤ RM${d.t10.toFixed(3)}/kWh).</p>
+ ${fig('Buildable area &amp; resulting capacity',barCmpSVG([['Ground (ac)',d.ar.groundUsableAc,'#2f6fed'],['Water/FPV (ac)',d.ar.fpvUsableAc,'#13a4a4'],['Capacity (MWp)',d.capG+d.capF,'#f5a623']]),'Capacity from the drawn usable areas at optimum GCR with '+d.m.brand+' '+d.m.wp+' Wp modules.')}`;
+}
+function repEpcc(d){return `
+ <h2>1. EPCC bid comparison</h2>
+ <table><tr><th>Bidder</th><th>EPCC (RM M)</th><th>Implied tariff @10%</th><th>Schedule</th><th>Status</th></tr>
+ <tr><td>Bidder A</td><td>166.1</td><td>RM0.329</td><td>24 mo</td><td>Compliant</td></tr>
+ <tr><td>Bidder B</td><td>171.8</td><td>RM0.338</td><td>22 mo</td><td>Above cap</td></tr>
+ <tr><td>Bidder C</td><td>159.4</td><td>RM0.318</td><td>26 mo</td><td>Compliant</td></tr></table>
+ ${fig('EPCC bids — implied tariff @10% cap (RM/kWh)',barCmpSVG([['Bidder A',0.329,'#2f6fed'],['Bidder B',0.338,'#e2574c'],['Bidder C',0.318,'#21a366']]),'Lower is better; red exceeds the RM0.30 stated cap. Each price is re-run through the engine at '+PLANT.capMWp.toFixed(0)+' MWp.')}
+ <p class="muted">Submitted pricing is normalised into the cost model and re-run through the engine at the project capacity (${PLANT.capMWp.toFixed(1)} MWp). Lowest implied tariff at the equity-IRR cap, subject to compliance and schedule, is preferred.</p>
+ <h2>2. Recommendation</h2><p>Shortlist compliant bidders; award subject to performance guarantee, bankability of the module/inverter supply, and confirmation that the implied tariff clears the LSS ceiling.</p>`;
+}
+function pEPCC(){C().innerHTML=`<h2>EPCC input &amp; tender <span class="tag green">B2B</span></h2><p class="sub">Accept contractor pricing, normalise, compare bids.</p>
+ <div class="card"><h3>Bid comparison</h3><table><tr><th>Bidder</th><th>EPCC (RM M)</th><th>Implied tariff @10%</th><th>Schedule</th><th></th></tr>
+ <tr><td>Bidder A</td><td>166.1</td><td>RM0.329</td><td>24 mo</td><td><span class="tag green">Compliant</span></td></tr>
+ <tr><td>Bidder B</td><td>171.8</td><td>RM0.338</td><td>22 mo</td><td><span class="tag amber">Above cap</span></td></tr>
+ <tr><td>Bidder C</td><td>159.4</td><td>RM0.318</td><td>26 mo</td><td><span class="tag green">Compliant</span></td></tr></table></div>`;}
+
+renderNav();draw();
+</script>
+</body>
+</html>

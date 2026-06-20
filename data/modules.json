@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "purpose": "Module datasheet database (v2) for the Online Solar Pack. Specs drive energy yield, packing/GCR and DC string sizing / 1500 V verification.",
+    "schema": "v2 — adds electrical fields (voc, isc, vmp, imp, bvoc, aisc, noct) for string design.",
+    "note": "Representative of current (2025/2026) commercial utility-scale datasheets. Verify every value against the manufacturer PDF and the signed supply contract before bankable use. STC: 1000 W/m², 25 degC, AM1.5.",
+    "last_reviewed": "2026-06-19",
+    "fields": {
+      "wp": "STC nameplate power (W)", "eff": "module efficiency (%)",
+      "len_mm": "length (mm)", "wid_mm": "width (mm)", "area_m2": "module area (m^2)",
+      "tcoef_pmax": "temp coefficient of Pmax (%/degC)", "bifaciality": "rear/front factor (%)",
+      "voc": "open-circuit voltage Voc (V, STC)", "isc": "short-circuit current Isc (A, STC)",
+      "vmp": "voltage at max power Vmp (V, STC)", "imp": "current at max power Imp (A, STC)",
+      "bvoc": "temp coefficient of Voc (%/degC, negative)", "aisc": "temp coefficient of Isc (%/degC, positive)",
+      "noct": "nominal operating cell temperature (degC)", "cells": "cell count / format", "tech": "cell technology"
+    }
+  },
+  "modules": [
+    {"id":"trina_vertexn_720","brand":"Trina Solar","model":"Vertex N TSM-NEG21C.20","tech":"n-TOPCon bifacial","wp":720,"eff":23.2,"len_mm":2384,"wid_mm":1303,"area_m2":3.107,"tcoef_pmax":-0.29,"bifaciality":80,"voc":45.3,"isc":20.1,"vmp":37.8,"imp":19.05,"bvoc":-0.25,"aisc":0.045,"noct":45,"cells":"132 (G12)"},
+    {"id":"jinko_tigerneo_635","brand":"JinkoSolar","model":"Tiger Neo 78HL4-BDV","tech":"n-TOPCon bifacial","wp":635,"eff":22.74,"len_mm":2465,"wid_mm":1134,"area_m2":2.795,"tcoef_pmax":-0.29,"bifaciality":85,"voc":45.8,"isc":17.4,"vmp":38.5,"imp":16.5,"bvoc":-0.25,"aisc":0.046,"noct":45,"cells":"156 (G12R)"},
+    {"id":"longi_himo9_660","brand":"LONGi","model":"Hi-MO 9 LR8-72HGD","tech":"n-HPBC2 bifacial","wp":660,"eff":24.0,"len_mm":2382,"wid_mm":1134,"area_m2":2.701,"tcoef_pmax":-0.26,"bifaciality":80,"voc":45.6,"isc":17.4,"vmp":38.7,"imp":17.06,"bvoc":-0.24,"aisc":0.045,"noct":45,"cells":"144 half-cut"},
+    {"id":"ja_deepblue4_630","brand":"JA Solar","model":"DeepBlue 4.0 Pro JAM72D40","tech":"n-TOPCon bifacial","wp":630,"eff":23.0,"len_mm":2333,"wid_mm":1134,"area_m2":2.646,"tcoef_pmax":-0.29,"bifaciality":80,"voc":45.9,"isc":17.4,"vmp":38.4,"imp":16.41,"bvoc":-0.25,"aisc":0.046,"noct":45,"cells":"144 half-cut"},
+    {"id":"canadiansolar_tophiku6_700","brand":"Canadian Solar","model":"TOPHiKu6 CS7N-700","tech":"n-TOPCon bifacial","wp":700,"eff":22.5,"len_mm":2384,"wid_mm":1303,"area_m2":3.107,"tcoef_pmax":-0.29,"bifaciality":80,"voc":45.0,"isc":19.9,"vmp":37.6,"imp":18.62,"bvoc":-0.25,"aisc":0.045,"noct":45,"cells":"132 (G12)"},
+    {"id":"waaree_topcon_700","brand":"Waaree","model":"WSMD 700 (M12 G2G 132)","tech":"n-TOPCon bifacial","wp":700,"eff":22.53,"len_mm":2384,"wid_mm":1303,"area_m2":3.107,"tcoef_pmax":-0.30,"bifaciality":80,"voc":45.1,"isc":19.9,"vmp":37.7,"imp":18.57,"bvoc":-0.25,"aisc":0.045,"noct":45,"cells":"132 (G12)"},
+    {"id":"astronergy_astron7_640","brand":"Astronergy","model":"ASTRO N7 CHSM72N(BH)","tech":"n-TOPCon bifacial","wp":640,"eff":22.8,"len_mm":2382,"wid_mm":1134,"area_m2":2.701,"tcoef_pmax":-0.29,"bifaciality":80,"voc":46.0,"isc":17.6,"vmp":38.6,"imp":16.58,"bvoc":-0.25,"aisc":0.046,"noct":45,"cells":"144 half-cut"},
+    {"id":"tongwei_twmnh66_660","brand":"TongWei (TW Solar)","model":"TWMNH-66HD","tech":"n-TOPCon bifacial","wp":660,"eff":23.5,"len_mm":2382,"wid_mm":1134,"area_m2":2.701,"tcoef_pmax":-0.29,"bifaciality":80,"voc":45.2,"isc":19.9,"vmp":37.7,"imp":17.51,"bvoc":-0.25,"aisc":0.045,"noct":45,"cells":"132 (G12)"},
+    {"id":"risen_hyperion_720","brand":"Risen Energy","model":"Hyper-ion RSM132-8-720BHDG","tech":"HJT bifacial","wp":720,"eff":23.18,"len_mm":2384,"wid_mm":1303,"area_m2":3.107,"tcoef_pmax":-0.24,"bifaciality":90,"voc":46.0,"isc":19.7,"vmp":38.5,"imp":18.70,"bvoc":-0.24,"aisc":0.040,"noct":44,"cells":"132 (G12)"},
+    {"id":"premier_neoblack_630","brand":"Premier Energies","model":"NeoBlack 630 (all-black TOPCon)","tech":"n-TOPCon","wp":630,"eff":23.32,"len_mm":2382,"wid_mm":1134,"area_m2":2.701,"tcoef_pmax":-0.30,"bifaciality":0,"voc":46.0,"isc":17.5,"vmp":38.0,"imp":16.58,"bvoc":-0.26,"aisc":0.046,"noct":45,"cells":"144 half-cut"}
+  ]
+}

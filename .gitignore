@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+apps/server/node_modules/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS / editor
+.DS_Store
+Thumbs.db
+~$*
+
+# Office lock/temp files
+~$*.docx
+*.tmp
+
+# Logs
+*.log
+npm-debug.log*

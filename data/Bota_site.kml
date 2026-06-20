@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Bota Site Boundary</name>
+    <Placemark>
+      <name>Bota Solar Site</name>
+      <Polygon><outerBoundaryIs><LinearRing><coordinates>
+        100.97150,4.33800,0 100.97800,4.33780,0 100.97980,4.34200,0 100.97620,4.34540,0 100.97080,4.34470,0 100.96990,4.34080,0 100.97150,4.33800,0
+      </coordinates></LinearRing></outerBoundaryIs></Polygon>
+    </Placemark>
+  </Document>
+</kml>
